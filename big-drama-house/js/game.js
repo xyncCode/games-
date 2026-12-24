@@ -13,8 +13,8 @@ const pstat = k => G.st[k];
 function addFame(id, v) { G.fame[id] = clamp((G.fame[id] || 0) + v, 0, 100); }
 function addBond(id, v) { if (G.bond[id] == null) return; G.bond[id] = clamp(G.bond[id] + v, -100, 100); }
 const aliveNPC = () => G.alive.filter(id => id !== G.pc.id);
-function saveWin() { try { const w = JSON.parse(localStorage.getItem('bbw_wins') || '{}'); w[G.pc.id] = Math.max(w[G.pc.id] || 0, { easy: 1, hard: 2, pro: 3 }[G.D.id]); localStorage.setItem('bbw_wins', JSON.stringify(w)); } catch (e) {} CG.push(); }
-function wins() { try { return JSON.parse(localStorage.getItem('bbw_wins') || '{}'); } catch (e) { return {}; } }
+function saveWin() { try { const w = wins(); w[G.pc.id] = Math.max(w[G.pc.id] || 0, { easy: 1, hard: 2, pro: 3 }[G.D.id]); localStorage.setItem('bbw_wins', JSON.stringify(w)); } catch (e) {} CG.push(); }
+function wins() { const o = {}; try { const w = JSON.parse(localStorage.getItem('bbw_wins') || '{}'); if (w && typeof w === 'object' && !Array.isArray(w)) for (const id of CAST.map(c => c.id)) if (Number.isFinite(w[id]) && w[id] >= 1 && w[id] <= 3) o[id] = w[id]; } catch (e) { } return o; }
 
 function newGame(pcId, dId) {
   const pc = byId(pcId), D = DIFF[dId];

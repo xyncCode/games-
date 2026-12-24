@@ -4,7 +4,18 @@
    cinematic story panels, how-to, play, result, ending
    ========================================================= */
 const SAVE_KEY = 'ramayana_path_of_dharma_v1';
-function loadSave() { const d = { stars: {}, done: {}, fails: {}, saga: 0, voice: true }; try { return Object.assign(d, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { return d; } }
+function cleanSave(s) {
+  const d = { stars: {}, done: {}, fails: {}, saga: 0, voice: true };
+  const obj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+  if (!obj(s)) return d; // never trust stored data: keep only well-formed fields
+  const ok = k => typeof k === 'string' && k.length < 40 && k !== '__proto__';
+  for (const k of ['stars', 'fails']) if (obj(s[k])) for (const [i, v] of Object.entries(s[k])) if (ok(i) && Number.isFinite(v) && v >= 0 && v < 1e4) d[k][i] = v;
+  if (obj(s.done)) for (const [i, v] of Object.entries(s.done)) if (ok(i) && v) d.done[i] = 1;
+  if (Number.isFinite(s.saga) && s.saga >= 0 && s.saga < 100) d.saga = Math.floor(s.saga);
+  if (typeof s.voice === 'boolean') d.voice = s.voice;
+  return d;
+}
+function loadSave() { try { return cleanSave(JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { return cleanSave(null); } }
 let SAVE = loadSave();
 function save() { const j = JSON.stringify(SAVE); try { localStorage.setItem(SAVE_KEY, j); } catch (e) { } CG.call(sdk => sdk.data.setItem(SAVE_KEY, j)); }
 VOICE.on = SAVE.voice !== false;
@@ -332,4 +343,4 @@ addEventListener('keydown', () => { if (!STARTED) { STARTED = true; music('court
 document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
 requestAnimationFrame(frame);
 // on CrazyGames, progress lives in the SDK Data Module (synced to the player's account)
-CG.init().then(() => { if (!CG.on) return; try { const v = CG.sdk.data.getItem(SAVE_KEY); if (v) { Object.assign(SAVE, JSON.parse(v)); VOICE.on = SAVE.voice !== false; } else save(); } catch (e) { console.warn('CrazyGames data', e); } });
+CG.init().then(() => { if (!CG.on) return; try { const v = CG.sdk.data.getItem(SAVE_KEY); if (v) { SAVE = cleanSave(JSON.parse(v)); VOICE.on = SAVE.voice !== false; } else save(); } catch (e) { console.warn('CrazyGames data', e); } });
