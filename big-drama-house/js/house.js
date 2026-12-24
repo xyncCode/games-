@@ -88,7 +88,7 @@ function drawHouseBase() {
   rr(110, 96, 64, 32, 8); fs('#b9c4d6', OL, 2); ell(142, 112, 22, 10); fs('#7f8ca3');
   rr(352, 90, 54, 76, 6); fs(lg(352, 0, 406, 0, ['#f4f6fb', '#c8cfdc']), OL, 2.5); ctx.fillStyle = '#9aa6b8'; ctx.fillRect(398, 108, 3, 22);
   rr(110, 210, 180, 50, 10); fs(lg(0, 210, 0, 260, ['#ffffff', '#d8dbe6']), OL, 2.5); circ(200, 232, 14); fs('#c9a227', OL, 2); circ(195, 228, 5); fs(C.red); circ(205, 230, 5); fs(C.green); circ(200, 236, 5); fs('#ff9f1c');
-  rr(130, 70, 160, 20, 5); fs('#ff3d55', OL, 2); T('BB FOOD TRUCK', 210, 81, 13, '#fff', 'center', { w: 800, sh: false });
+  rr(130, 70, 160, 20, 5); fs('#ff3d55', OL, 2); T('FOOD TRUCK', 210, 81, 13, '#fff', 'center', { w: 800, sh: false });
   plant(44, 316, .9); plant(398, 316, .9);
   /* living */
   ell(640, 290, 175, 112); fs(rg(640, 290, 10, 175, ['#ff6fb5', '#b0175f', '#5a0a3a']), '#f7c948', 4); ell(640, 290, 140, 85); ctx.strokeStyle = 'rgba(247,201,72,.6)'; ctx.lineWidth = 2; ctx.stroke();

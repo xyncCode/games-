@@ -13,7 +13,7 @@ const pstat = k => G.st[k];
 function addFame(id, v) { G.fame[id] = clamp((G.fame[id] || 0) + v, 0, 100); }
 function addBond(id, v) { if (G.bond[id] == null) return; G.bond[id] = clamp(G.bond[id] + v, -100, 100); }
 const aliveNPC = () => G.alive.filter(id => id !== G.pc.id);
-function saveWin() { try { const w = JSON.parse(localStorage.getItem('bbw_wins') || '{}'); w[G.pc.id] = Math.max(w[G.pc.id] || 0, { easy: 1, hard: 2, pro: 3 }[G.D.id]); localStorage.setItem('bbw_wins', JSON.stringify(w)); } catch (e) {} }
+function saveWin() { try { const w = JSON.parse(localStorage.getItem('bbw_wins') || '{}'); w[G.pc.id] = Math.max(w[G.pc.id] || 0, { easy: 1, hard: 2, pro: 3 }[G.D.id]); localStorage.setItem('bbw_wins', JSON.stringify(w)); } catch (e) {} CG.push(); }
 function wins() { try { return JSON.parse(localStorage.getItem('bbw_wins') || '{}'); } catch (e) { return {}; } }
 
 function newGame(pcId, dId) {
@@ -200,7 +200,7 @@ SC.weekcard = {
     let y = 280; lines.forEach(([h, d, c]) => { T(h, 330, y, 18, c, 'left', { w: 800, f: FH }); y += 24; y += TW(d, 330, y, 620, 16, '#e9dcff', 'left') + 8; });
     T('HOUSE RULE: ' + RULES[(G.week - 1) % RULES.length], 640, 506, 14, '#ffd6e8', 'center', { w: 700 });
     T('Housemates left: ' + G.alive.length + '   ·   Your fame: ' + Math.round(G.fame[G.pc.id]) + (G.pc.id === 'scout' ? '   ·   Kahani trust: ' + Math.round(G.trust) + '%' : ''), 640, 528, 15, C.dim, 'center', { w: 800 });
-    if (button(510, 580, 260, 62, 'START WEEK', { key: ['Enter', 'Space'], size: 26 })) go('house');
+    if (button(510, 580, 260, 62, 'START WEEK', { key: ['Enter', 'Space'], size: 26 })) { if (G.week > 1) CG.midgame(() => go('house')); else go('house'); }
   }
 };
 
@@ -393,7 +393,7 @@ SC.kchoice = {
 
 /* ========== WIN / LOSE ========== */
 SC.win = {
-  enter() { music('win'); sfx.win(); this.pt = 0; },
+  enter() { music('win'); sfx.win(); this.pt = 0; CG.happy(); },
   frame(dt) {
     stageBG('gold', false); stageFX('gold'); this.pt += dt;
     if (Math.random() < dt * 6) confetti(rand(100, 1180), rand(-20, 80), 14);
@@ -409,7 +409,7 @@ SC.win = {
     [['Difficulty', G.D.name], ['Tasks won', G.tasksWon + ' / ' + G.tasksPlayed], ['Final fame', Math.round(G.fame[G.pc.id])], ['Allies', G.allies.size], sc ? ['Kahani trust', Math.round(G.trust) + '%'] : ['Lives left', G.lives]].forEach(([k, v], i) => { T(k, x0, 298 + i * 36, 16, C.dim, 'left', { w: 700 }); T(String(v), x0 + 290, 298 + i * 36, 18, '#fff', 'right', { w: 800 }); });
     if (sc) TW('The cheat code of the heart: Scout chose Kahani over Hate and lifted the trophy!', 640, 196, 900, 17, C.pink, 'center');
     if (this.pt > 1.5) {
-      if (button(sc ? 40 : 900, 510, 330, 56, 'PLAY AGAIN', { key: 'Enter', size: 22 })) { newGame(G.pc.id, G.D.id); go('story'); }
+      if (button(sc ? 40 : 900, 510, 330, 56, 'PLAY AGAIN', { key: 'Enter', size: 22 })) CG.midgame(() => { newGame(G.pc.id, G.D.id); go('story'); });
       if (button(sc ? 40 : 900, 578, 330, 50, 'CHOOSE CHARACTER', { theme: 'teal', size: 18 })) go('select');
     }
   }
@@ -432,7 +432,7 @@ SC.lose = {
     if (this.why === 'love' || this.why === 'hesitate') { drawChar(byId('love'), 880, 620, 2.1, { pose: 'win', mood: 'love', dir: -1 }); drawChar(KAHANI, 340, 620, 2, { pose: 'idle', mood: 'sad', alpha: .6 }); }
     if (this.why === 'trust') drawChar(KAHANI, 340, 620, 2, { pose: 'idle', mood: 'sad', alpha: .5, dir: -1 });
     if (this.pt > 1) {
-      if (button(360, 650, 260, 56, 'TRY AGAIN', { key: 'Enter', size: 22 })) { newGame(G.pc.id, G.D.id); go('story'); }
+      if (button(360, 650, 260, 56, 'TRY AGAIN', { key: 'Enter', size: 22 })) CG.midgame(() => { newGame(G.pc.id, G.D.id); go('story'); });
       if (button(660, 650, 260, 56, 'CHOOSE CHARACTER', { theme: 'teal', size: 18 })) go('select');
     }
   }
@@ -455,6 +455,7 @@ function loop(now) {
 }
 window.step = (n = 1, dt = 1 / 60) => { for (let i = 0; i < n; i++) tick(dt); };
 function tick(dt) {
+  if (CG.inAd) { endInputFrame(); return; }
   CLOCK += dt;
   try {
     musicTick();
@@ -469,7 +470,9 @@ function tick(dt) {
     blit('vig', 0, 0, W, H, () => { ctx.fillStyle = rg(W / 2, H / 2, H * .5, H * 1.05, ['rgba(0,0,0,0)', 'rgba(0,0,0,.5)']); ctx.fillRect(0, 0, W, H); });
     if (FX.flash > 0) { ctx.globalAlpha = Math.min(.45, FX.flash); ctx.fillStyle = FX.fcol; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; FX.flash -= dt; }
     drawTransition(dt);
+    CG.track(!['title', 'help', 'select', 'story', 'win', 'lose'].includes(sceneName));
   } catch (e) { console.error(e); window.__lastErr = e; }
   endInputFrame();
 }
 addEventListener('load', () => { setScene('title'); requestAnimationFrame(loop); });
+CG.init({ keys: ['bbw_wins'], mute: on => { if (on) { CG.saved = AU.muted; AU.muted = true; try { if (AU.c) AU.c.suspend(); } catch (e) { } } else { AU.muted = CG.saved; try { if (AU.c) AU.c.resume(); } catch (e) { } } } });

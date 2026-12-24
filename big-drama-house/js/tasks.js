@@ -182,7 +182,7 @@ TASKS.pillow = a => {
     draw(ph) {
       stageBG('purple'); stageFX('purple');
       ctx.beginPath(); ctx.moveTo(150, 500); ctx.lineTo(1130, 500); ctx.lineTo(1230, 690); ctx.lineTo(50, 690); ctx.closePath(); fs(lg(0, 500, 0, 690, ['#3d1a8a', '#24104f']), '#f7c948', 4);
-      ctx.beginPath(); ctx.moveTo(150, 500); ctx.lineTo(1130, 500); ctx.lineTo(1230, 690); ctx.lineTo(50, 690); ctx.closePath(); ctx.save(); ctx.clip(); ell(640, 600, 160, 50); ctx.strokeStyle = 'rgba(247,201,72,.35)'; ctx.lineWidth = 4; ctx.stroke(); T('BB DANGAL', 640, 602, 26, 'rgba(247,201,72,.35)', 'center', { w: 800, f: FH, sh: false }); ctx.restore();
+      ctx.beginPath(); ctx.moveTo(150, 500); ctx.lineTo(1130, 500); ctx.lineTo(1230, 690); ctx.lineTo(50, 690); ctx.closePath(); ctx.save(); ctx.clip(); ell(640, 600, 160, 50); ctx.strokeStyle = 'rgba(247,201,72,.35)'; ctx.lineWidth = 4; ctx.stroke(); T('PILLOW DANGAL', 640, 602, 26, 'rgba(247,201,72,.35)', 'center', { w: 800, f: FH, sh: false }); ctx.restore();
       [[150, 500], [1130, 500]].forEach(([x, y]) => { rr(x - 8, y - 150, 16, 150, 4); fs('#d0d0dc', OL, 2); });
       ['#ff3d55', '#ffffff', '#4f8cff'].forEach((c, i) => { ctx.strokeStyle = c; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(150, 380 + i * 40); ctx.quadraticCurveTo(640, 392 + i * 40, 1130, 380 + i * 40); ctx.stroke(); });
       if (O.st === 'wind') { ell(O.x, FL - 70, 70, 90); ctx.fillStyle = rg(O.x, FL - 70, 10, 90, ['rgba(255,61,85,.45)', 'rgba(255,61,85,0)']); ctx.fill(); }
