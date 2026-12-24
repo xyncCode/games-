@@ -160,7 +160,7 @@ function drawMap() {
   drawBG(saga ? 'ashram' : hero.bg, CLOCK * 4, CLOCK); ctx.fillStyle = 'rgba(10,2,2,.5)'; ctx.fillRect(0, 0, W, H);
   goldText(saga ? 'The Complete Ramayana' : 'The Path of ' + hero.name.replace('Shri ', '').replace('Mata ', ''), W / 2, 50, 46);
   if (button(20, 20, 120, 42, '◀ Back', { theme: 'dark', size: 17, key: 'Escape' })) go(() => { S.scene = saga ? 'title' : 'heroes'; });
-  const cols = saga ? 6 : 4, tw = saga ? 195 : 280, th = saga ? 124 : 210, gap = saga ? 12 : 22, x0 = (W - (cols * tw + (cols - 1) * gap)) / 2, y0 = saga ? 104 : 120;
+  const big = L.length > (saga ? 24 : 8), cols = saga ? (big ? 7 : 6) : (big ? 5 : 4), tw = saga ? (big ? 170 : 195) : (big ? 236 : 280), th = saga ? 124 : (big ? 200 : 210), gap = saga ? (big ? 10 : 12) : (big ? 14 : 22), x0 = (W - (cols * tw + (cols - 1) * gap)) / 2, y0 = saga ? 104 : 120;
   L.forEach((id, i) => {
     const ch = CH[id], x = x0 + (i % cols) * (tw + gap), y = y0 + Math.floor(i / cols) * (th + gap), un = isUnlocked(id), hov = un && hoverIn(x, y, tw, th);
     ctx.save(); if (!un) ctx.globalAlpha = .55; if (hov) { ctx.shadowColor = '#ffd27a'; ctx.shadowBlur = 24; }
@@ -236,6 +236,7 @@ function drawResult(dt) {
     if (button(W / 2 - 300, 520, 270, 60, last ? 'The Ending ▶' : 'Continue ▶', { theme: 'saffron', size: 22, key: ['Enter', 'Space'] })) go(nextChapter);
     if (button(W / 2 - 14, 520, 150, 60, 'Replay', { theme: 'gold', size: 20 })) go(playChapter);
     if (button(W / 2 + 150, 520, 150, 60, 'Chapters', { theme: 'dark', size: 18, key: 'Escape' })) go(() => { S.scene = 'map'; S.game = null; music('calm'); });
+    wisdom(S.chId, true);
   } else {
     goldText('Try Again', W / 2, 168, 52, { grad: REDGRAD });
     TW(r.msg || 'Do not lose heart.', W / 2 - 300, 240, 600, 22, '#fff1d6', 'left', { w: 600, lh: 31 });
@@ -245,8 +246,15 @@ function drawResult(dt) {
     if (button(W / 2 - 34, 520, 180, 60, 'Skip Chapter', { theme: 'gold', size: 18, dis: !canSkip })) { skipChapter(); go(nextChapter); }
     if (button(W / 2 + 162, 520, 140, 60, 'Chapters', { theme: 'dark', size: 18, key: 'Escape' })) go(() => { S.scene = 'map'; S.game = null; music('calm'); });
     if (!canSkip) T('Skip unlocks after 3 tries (' + fails + ' / 3)', W / 2 + 56, 596, 13, 'rgba(255,220,190,.65)', 'center', { w: 600, sh: false });
+    wisdom(S.chId, false);
   }
   ctx.restore();
+}
+function wisdom(id, win) {
+  const sh = win && SHLOKA[id], f = FACTS[id]; if (!sh && !f) return;
+  glass(W / 2 - 420, 622, 840, 86, { r: 20, noShadow: true, lw: 2 });
+  if (sh) { T('ॐ  ' + sh[0], W / 2, 648, 19, '#ffd27a', 'center', { w: 800, f: 'Georgia, serif', sh: false }); TW(sh[1], W / 2, 676, 780, 15, '#fff1d6', 'center', { w: 600, lh: 18 }); }
+  else { T('DID YOU KNOW?', W / 2 - 390, 646, 14, '#ffd27a', 'left', { w: 900, sh: false }); TW(f, W / 2 - 390, 668, 780, 15, '#fff1d6', 'left', { w: 600, lh: 19 }); }
 }
 
 /* ---------- credits ---------- */

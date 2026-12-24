@@ -4,12 +4,12 @@
    cinematic panels, dialogue trees and epilogue
    ========================================================= */
 const HEROES = [
-  { id: 'rama', name: 'Shri Rama', title: 'Maryada Purushottama', col: '#5b8cff', bg: 'ayodhya', pose: 'hold', desc: 'Prince of Ayodhya, the archer of perfect dharma. Walk the path from Sage Vishwamitra\'s ashram to the final battle in Lanka.', ch: ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7'] },
+  { id: 'rama', name: 'Shri Rama', title: 'Maryada Purushottama', col: '#5b8cff', bg: 'ayodhya', pose: 'hold', desc: 'Prince of Ayodhya, the archer of perfect dharma. Walk the path from Sage Vishwamitra\'s ashram to the final battle in Lanka.', ch: ['R1', 'R2', 'R3', 'R4', 'R8', 'R9', 'R10', 'R5', 'R6', 'R7'] },
   { id: 'sita', name: 'Mata Sita', title: 'Daughter of the Earth', col: '#ff5d8f', bg: 'forest', pose: 'namaste', desc: 'Princess of Mithila, whose courage never bent. Live her swayamvara, the forest years and her steadfast resolve in Lanka.', ch: ['S1', 'S2', 'S3', 'S4', 'S5', 'S6'] },
-  { id: 'lakshmana', name: 'Lakshmana', title: 'The Ever-Loyal Brother', col: '#ff8a1f', bg: 'dusk', pose: 'hold', desc: 'Rama\'s shadow for fourteen years. Guard the yagna, protect the forest home and duel the sorcerer prince Indrajit.', ch: ['L1', 'L2', 'L3', 'L4', 'L5', 'L6'] },
+  { id: 'lakshmana', name: 'Lakshmana', title: 'The Ever-Loyal Brother', col: '#ff8a1f', bg: 'dusk', pose: 'hold', desc: 'Rama\'s shadow for fourteen years. Guard the yagna, protect the forest home and duel the sorcerer prince Indrajit.', ch: ['L1', 'L2', 'L3', 'L4', 'L7', 'L5', 'L6'] },
   { id: 'hanuman', name: 'Hanuman', title: 'Messenger of Rama', col: '#ff6a2a', bg: 'kishkindha', pose: 'hold', desc: 'Son of the Wind. Leap the ocean, search golden Lanka, set it ablaze and carry a mountain to save a life.', ch: ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7'] },
 ];
-const SAGA = ['R1', 'L1', 'R2', 'S1', 'R3', 'L2', 'S2', 'S3', 'R4', 'L3', 'S4', 'L4', 'H1', 'H2', 'H3', 'S5', 'H4', 'H5', 'R5', 'H6', 'L5', 'R6', 'R7'];
+const SAGA = ['R1', 'L1', 'R2', 'S1', 'R3', 'L2', 'S2', 'S3', 'R4', 'L3', 'S4', 'L4', 'R8', 'H1', 'R9', 'L7', 'H2', 'H3', 'S5', 'H4', 'H5', 'R10', 'R5', 'H6', 'L5', 'R6', 'R7'];
 const KANDAS = { bala: 'Bala Kanda', ayodhya: 'Ayodhya Kanda', aranya: 'Aranya Kanda', kishkindha: 'Kishkindha Kanda', sundara: 'Sundara Kanda', yuddha: 'Yuddha Kanda' };
 
 /* cast entry: [id, x, pose, dir, {s, y, weapon, mood}] ; props: [type, x, y, s] */
@@ -97,6 +97,95 @@ const DLG = {
   ],
 };
 
+DLG.sugriva = [
+  { who: 'sugriva', other: 'rama', bg: 'kishkindha', text: 'Hanuman says you are Rama of Ayodhya. I too have lost everything: my brother Vali drove me from my kingdom. Will you be my friend?', ch: [
+    { t: 'Let Agni, the sacred fire, be our witness. Your sorrow is my sorrow.', good: 1, r: 'Hanuman lit a fire, and Rama and Sugriva walked around it together. A friendship sealed by fire.' },
+    { t: 'First prove that you are worth my help.', good: 0, r: 'Rama never bargained over friendship. He offered it freely to one who was suffering.' }] },
+  { who: 'sugriva', other: 'rama', bg: 'kishkindha', text: 'Some days ago we saw a lady carried through the sky, crying "Rama! Rama!" She dropped these jewels, wrapped in her shawl.', ch: [
+    { t: 'Lakshmana, look closely. Are these Sita\'s?', good: 1, r: 'Lakshmana said: "I do not know her bracelets or earrings. But these anklets I know, for I bowed at her feet every day."' },
+    { t: 'Jewels are only jewels. They prove nothing.', good: 0, r: 'Rama held the jewels to his heart. Sita\'s own trail had led him to new friends.' }] },
+  { who: 'sugriva', other: 'rama', bg: 'kishkindha', text: 'Forgive me, Rama, but Vali is mighty beyond measure. How can I know your arrows are strong enough?', ch: [
+    { t: '(Drawing the bow) Watch those seven sala trees.', good: 1, r: 'One arrow pierced all seven great sala trees and the hill behind them. Sugriva bowed in wonder.' },
+    { t: 'You doubt me? Then find another friend.', good: 0, r: 'Rama was patient with a frightened friend, and let his deed answer the doubt.' },
+    { t: 'Let us skip the test and attack at once.', good: 0, r: 'Rama understood fear. He gave Sugriva the proof he needed first.' }] },
+  { who: 'lakshmana', other: 'rama', bg: 'kishkindha', text: 'Brother, Sugriva is king again, but four months of rain have passed and he feasts in his palace. Has he forgotten Sita?', ch: [
+    { t: 'Go and remind him firmly, Lakshmana. But speak kindly first; he is our friend.', good: 1, r: 'Lakshmana went to Kishkindha, and soon vanara armies gathered from every land.' },
+    { t: 'Forget him. We will search alone.', good: 0, r: 'Rama never gave up on a friend. A reminder, not abandonment, was the way of dharma.' }] },
+];
+DLG.refuge = [
+  { who: 'sugriva', other: 'rama', bg: 'ocean', text: 'Rama! A rakshasa and four companions hover in the sky above our camp. He says he is Vibhishana, Ravana\'s own brother. Surely he is a spy!', ch: [
+    { t: 'Let us listen to him before we judge.', good: 1, r: 'Rama asked each leader for counsel. Hanuman said: "I see no deceit in his face or his words."' },
+    { t: 'Shoot him down at once!', good: 0, r: 'Rama never struck one who came with folded hands.' }] },
+  { who: 'vibhishana', other: 'rama', bg: 'ocean', text: 'Rama, I begged my brother to return Sita and make peace. He insulted me before his court. I have left Lanka and everything I own to come to you.', ch: [
+    { t: 'Whoever comes to me even once, saying "I am yours", I protect from all fear. That is my vow.', good: 1, r: 'These words became one of the most loved verses of the Ramayana: Rama\'s vow of refuge.' },
+    { t: 'Prove your loyalty first. Tell me all of Ravana\'s secrets.', good: 0, r: 'Rama gave shelter first. Trust, freely given, made Vibhishana a true friend.' }] },
+  { who: 'sugriva', other: 'rama', bg: 'ocean', text: 'But Rama... what if Ravana himself came to you, begging for refuge?', ch: [
+    { t: 'Then I would protect him too. Refuge is never refused.', good: 1, r: 'Sugriva was stunned. Even an enemy who surrendered would be safe with Rama.' },
+    { t: 'Then I would trap him and end the war.', good: 0, r: 'For Rama, a promise of shelter was sacred, even toward an enemy.' }] },
+  { who: 'vibhishana', other: 'rama', bg: 'ocean', text: 'How can I ever thank you, Lord? I have nothing left to offer.', ch: [
+    { t: '(Taking sea water) I crown you king of Lanka, here, today.', good: 1, r: 'Lakshmana sprinkled the ocean water, and Vibhishana was crowned king of Lanka before the war even began.' },
+    { t: 'Then serve as a soldier, nothing more.', good: 0, r: 'Rama honoured those who came to him. He crowned Vibhishana at the seashore.' }] },
+];
+DLG.promise = [
+  { who: 'rama', other: 'lakshmana', bg: 'kishkindha', mood: 'sad', text: 'The rains are over, Lakshmana, yet Sugriva has not come. Has he forgotten his promise to find Sita?', ch: [
+    { t: 'Let me go to Kishkindha and remind him of his word.', good: 1, r: 'Rama agreed: "Remind him firmly, but speak gently first. He is our friend."' },
+    { t: 'He is a traitor! Let me punish him.', good: 0, r: 'Lakshmana\'s anger was fierce, but Rama asked him to remind, not to punish.' }] },
+  { who: 'hanuman', other: 'lakshmana', bg: 'kishkindha', text: '(At the gates) Prince Lakshmana! All Kishkindha trembles at the sound of your bowstring. Will you hear my king?', ch: [
+    { t: 'Take me to Sugriva. I have come with words, not war.', good: 1, r: 'Lakshmana twanged his bowstring once, and the city shook. But his hand stayed away from his arrows.' },
+    { t: 'Out of my way, or I break down these gates!', good: 0, r: 'Lakshmana never harmed friends who had done no real wrong.' }] },
+  { who: 'tara', other: 'lakshmana', bg: 'kishkindha', text: 'Noble Lakshmana, forgive my king. He suffered for years, and the rains made him careless. Even now he has called vanara armies from every land.', ch: [
+    { t: 'Gentle queen, your words have calmed me. Let Sugriva keep his promise.', good: 1, r: 'Queen Tara\'s wisdom cooled Lakshmana\'s fury, and he entered the palace in peace.' },
+    { t: 'Words are cheap. I want action now!', good: 0, r: 'Tara spoke the truth. Lakshmana listened, and his anger melted away.' }] },
+  { who: 'sugriva', other: 'lakshmana', bg: 'kishkindha', text: 'Forgive me, Lakshmana! I swear it: vanaras by the million now march to search every corner of the earth for Mata Sita.', ch: [
+    { t: 'Then come, friend. Let us go to Rama together.', good: 1, r: 'Sugriva rode with Lakshmana to Rama, and the great search for Sita began.' },
+    { t: 'I will tell Rama that you cannot be trusted.', good: 0, r: 'Lakshmana forgave as quickly as he flared. Friendship was restored.' }] },
+];
+
+/* ---------- wisdom: one shloka or fact per chapter (V = Valmiki; later tellings labelled) ---------- */
+const SHLOKA = {
+  R1: ['Kausalya supraja Rama purva sandhya pravartate', '"Kausalya\'s blessed son Rama, dawn has come - arise!"  (Bala Kanda 23.2)'],
+  L1: ['Kausalya supraja Rama purva sandhya pravartate', '"Kausalya\'s blessed son Rama, dawn has come - arise!"  (Bala Kanda 23.2)'],
+  R3: ['Ramo dvir nabhibhashate', '"Rama never speaks twice." His word, once given, is final.  (Ayodhya Kanda 18)'],
+  R4: ['Ramo vigrahavan dharmah', '"Rama is dharma in human form" - said even by the rakshasa Maricha.  (Aranya Kanda 37.13)'],
+  S4: ['Nupure tv abhijanami nityam padabhivandanat', '"I know only her anklets, for I bowed at her feet every day." - Lakshmana  (Kishkindha 6.22)'],
+  R9: ['Nupure tv abhijanami nityam padabhivandanat', '"I know only her anklets, for I bowed at her feet every day." - Lakshmana  (Kishkindha 6.22)'],
+  H3: ['Anirvedah shriyo mulam', '"Never losing heart is the root of success." - Hanuman, searching Lanka  (Sundara 12.10)'],
+  R10: ['Sakrd eva prapannaya... abhayam dadamy etad vratam mama', '"To anyone who comes to me even once, I give freedom from fear. This is my vow."  (Yuddha 18.33)'],
+  R7: ['Janani janmabhumishcha svargadapi gariyasi', '"Mother and motherland are greater even than heaven."  (a traditional verse)'],
+};
+const FACTS = {
+  R1: 'After Tataka fell, Vishwamitra gave Rama and Lakshmana the divine astras - celestial weapons.',
+  R2: 'Shiva\'s bow was so heavy that it was wheeled into Janaka\'s court on a great iron cart.',
+  R3: 'Bharata refused the throne. He placed Rama\'s sandals on it and ruled from Nandigrama for 14 years.',
+  R4: 'The golden deer was the rakshasa Maricha in disguise - the same Maricha Rama had blown into the sea years before.',
+  R5: 'In Valmiki, Nala, son of the divine architect Vishwakarma, built the bridge in five days. The helpful squirrel comes from later tellings.',
+  R6: 'For the final battle, Indra sent Rama his own chariot, driven by the charioteer Matali.',
+  R7: 'Diwali remembers the night Ayodhya lit rows of lamps to welcome Rama home.',
+  R8: 'In Valmiki, Shabari offers Rama forest fruits. The famous "tasted berries" story comes from later devotional tellings.',
+  R9: 'Rama\'s single arrow pierced seven sala trees in a row - the feat that convinced Sugriva.',
+  R10: 'Vibhishana was crowned king of Lanka at the seashore, before the war even began.',
+  S1: 'The varmala garland comes from later tellings like the Ramcharitmanas. In Valmiki, King Janaka gives Sita\'s hand to Rama.',
+  S2: 'Sita, Rama and Lakshmana left Ayodhya wearing simple bark cloth, like forest hermits.',
+  S3: 'Panchavati means "five banyan trees". It lies on the Godavari river, near today\'s Nashik.',
+  S4: 'In Valmiki, Ravana uses his own flying chariot to carry Sita away. The Pushpaka Vimana carries them home at the end.',
+  S5: 'Sita waited beneath a shimshapa tree in the Ashoka grove. Hanuman watched from its branches.',
+  S6: 'Every Diwali, millions of diyas are lit to remember Rama, Sita and Lakshmana coming home.',
+  L1: 'Rama\'s Manava astra blew the demon Maricha a hundred yojanas into the sea. He survived... and returned as the golden deer!',
+  L2: 'Guha, king of the Nishada people, was Rama\'s dear friend. He ferried them across the Ganga.',
+  L3: 'The Lakshmana Rekha comes from later tellings. Valmiki\'s Ramayana does not describe a drawn line.',
+  L4: 'Kabandha was a cursed celestial with no head and giant arms. Once freed, he told Rama to seek out Sugriva.',
+  L5: 'Lakshmana defeated Indrajit - "conqueror of Indra" - with the Aindrastra, the weapon of Indra himself.',
+  L6: 'Lakshmana\'s wife Urmila waited 14 years in Ayodhya. Folk tradition says she slept so he could stay awake guarding Rama.',
+  L7: 'Queen Tara of Kishkindha was famed for her wisdom. Her gentle words calmed Lakshmana\'s anger.',
+  H1: 'Hanuman is the son of Anjana and Kesari, and the spiritual son of Vayu, the Wind god.',
+  H2: 'During the leap, the mountain Mainaka rose from the sea to offer Hanuman a rest. He touched it politely and flew on.',
+  H3: 'Hanuman shrank to the size of a cat to search Lanka by moonlight.',
+  H4: 'In the Ashoka grove, Hanuman defeated Ravana\'s young son, Prince Akshaya Kumara.',
+  H5: 'Hanuman let Indrajit\'s weapon bind him on purpose - so he could face Ravana in his own court.',
+  H6: 'In Valmiki, Hanuman fetches the herb mountain twice. The "before sunrise" deadline comes from later tellings.',
+  H7: 'At the coronation, Sita gave Hanuman her own pearl necklace.',
+};
+
 /* ---------- chapters ---------- */
 const CH = {
   /* ===== RAMA ===== */
@@ -151,6 +240,25 @@ const CH = {
     ],
     win: 'Ayodhya glows like the stars. Rama is crowned, and Rama Rajya, an age of justice and peace, begins.' },
 
+  R8: { hero: 'rama', title: 'Shabari\'s Welcome', kanda: 'aranya', engine: 'catch', cfg: { mode: 'berries' }, bg: 'forest', music: 'calm',
+    tip: 'Help old Shabari gather sweet forest fruits for her guests. Avoid stones and thorns!',
+    intro: [
+      P('forest', 'By Pampa lake lives Shabari, an old disciple of Sage Matanga. For years she has swept the path and gathered fruit every day, waiting for Rama.', [['shabari', 640, 'namaste', 1]]),
+      P('forest', 'At last Rama and Lakshmana arrive. Shabari\'s eyes fill with tears. "Today my life is complete." Help her gather the sweetest fruits.', [['shabari', 420, 'bless', 1], ['rama', 760, 'namaste', -1], ['lakshmana', 900, 'namaste', -1]]),
+    ],
+    win: 'Rama ate Shabari\'s fruits with joy, honouring her devotion above all riches. Then she showed him the way to Sugriva at Rishyamukha.' },
+  R9: { hero: 'rama', title: 'Friendship at Kishkindha', kanda: 'kishkindha', engine: 'dialogue', cfg: { tree: 'sugriva' }, bg: 'kishkindha', music: 'calm',
+    tip: 'Choose as Rama would. Friendship, patience and dharma each earn a lotus.',
+    intro: [P('kishkindha', 'Hanuman carries the two princes up Rishyamukha hill to meet Sugriva, the exiled vanara prince.', [['hanuman', 420, 'hold', 1], ['rama', 720, 'namaste', -1], ['lakshmana', 860, 'hold', -1]])],
+    win: 'Rama helped Sugriva win back Kishkindha, and the vanara king promised his armies to find Sita.' },
+  R10: { hero: 'rama', title: 'Vibhishana\'s Refuge', kanda: 'yuddha', engine: 'dialogue', cfg: { tree: 'refuge' }, bg: 'ocean', music: 'calm',
+    tip: 'An enemy\'s brother asks for shelter. Choose as Rama would.',
+    intro: [
+      P('ocean', 'The vanara army camps on the southern shore. Across the endless ocean lies golden Lanka.', [['rama', 480, 'idle', 1], ['sugriva', 760, 'idle', -1]]),
+      P('ocean', 'In Lanka, Vibhishana begs Ravana to return Sita. Ravana throws him out. Vibhishana flies across the sea to Rama\'s camp.', [['vibhishana', 640, 'namaste', 1]]),
+    ],
+    win: 'With Vibhishana\'s counsel, Rama learned the secrets of Lanka. Now the ocean itself must be crossed...' },
+
   /* ===== SITA ===== */
   S1: { hero: 'sita', title: 'The Varmala', kanda: 'bala', engine: 'catch', cfg: { mode: 'garland' }, bg: 'court', music: 'court',
     tip: 'Catch flowers to weave the wedding garland. Avoid the thorns!',
@@ -184,6 +292,10 @@ const CH = {
     win: 'Ayodhya glows with a million diyas. Sita is crowned queen beside Rama.' },
 
   /* ===== LAKSHMANA ===== */
+  L7: { hero: 'lakshmana', title: 'The Forgotten Promise', kanda: 'kishkindha', engine: 'dialogue', cfg: { tree: 'promise' }, bg: 'kishkindha', music: 'quest',
+    tip: 'Lakshmana\'s anger is mighty. Choose as he would: firm, but fair.',
+    intro: [P('kishkindha', 'Sugriva is king again in Kishkindha. But the rainy season has come and gone, and no search party has left.', [['rama', 460, 'idle', 1, { mood: 'sad' }], ['lakshmana', 760, 'hold', -1]])],
+    win: 'Vanaras set out in all four directions. To the south went Angada, Jambavan and Hanuman, carrying Rama\'s ring.' },
   L1: { hero: 'lakshmana', title: 'Guardian of the Yagna', kanda: 'bala', engine: 'archery', cfg: { mode: 'yagna' }, bg: 'ashram', music: 'battle',
     tip: 'Rakshasas fly over the sacred fire. Shoot them and their falling filth before the yagna is defiled.',
     intro: [

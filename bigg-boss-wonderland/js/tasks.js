@@ -33,7 +33,7 @@ SC.task = {
       const s = ease.back(Math.min(1, this.pt * 2.5));
       ctx.save(); ctx.translate(W / 2, 250); ctx.scale(s, s); goldText(tk.win ? 'TASK WON!' : 'TASK LOST', 0, 0, 92, { grad: tk.win ? undefined : REDGRAD }); ctx.restore();
       T(tk.result || '', W / 2, 340, 24, '#fff', 'center', { w: 700 });
-      const k = this.a.kind; T(k === 'captain' ? (tk.win ? 'You are the new CAPTAIN - immune from nominations!' : 'No captaincy this week.') : k === 'finale' ? (tk.win ? 'HUGE fan boost before the final vote!' : 'The fans saw you fall...') : (tk.win ? '+12 fame. Luxury budget won!' : '-3 fame. ' + (tk.opp[0] ? tk.opp[0].name + ' gains the fans.' : '')), W / 2, 384, 19, tk.win ? C.green : C.red, 'center', { w: 700 });
+      const k = this.a.kind; T(this.a.ticket ? (tk.win ? 'TICKET TO FINALE! You are safe from next week\'s nominations.' : 'No ticket - finale week will be a fight.') : k === 'captain' ? (tk.win ? 'You are the new CAPTAIN - immune from nominations!' : 'No captaincy this week.') : k === 'finale' ? (tk.win ? 'HUGE fan boost before the final vote!' : 'The fans saw you fall...') : (tk.win ? '+12 fame. Luxury budget won!' : '-3 fame. ' + (tk.opp[0] ? tk.opp[0].name + ' gains the fans.' : '')), W / 2, 384, 19, tk.win ? C.green : C.red, 'center', { w: 700 });
       if (this.pt > .6 && button(W / 2 - 130, 430, 260, 64, 'CONTINUE', { key: ['Enter', 'Space'] })) { const r = { win: tk.win, winner: tk.winner }; this.a.cb(r); }
     }
   },
@@ -41,7 +41,7 @@ SC.task = {
     const tk = this.tk, a = this.a, info = TASKINFO[a.id];
     ctx.fillStyle = 'rgba(5,2,12,.6)'; ctx.fillRect(0, 0, W, H);
     glass(150, 70, 980, 590);
-    const kl = a.kind === 'captain' ? 'CAPTAINCY TASK' : a.kind === 'finale' ? 'GRAND FINALE TASK' : 'WEEKLY LUXURY TASK';
+    const kl = a.ticket ? 'TICKET TO FINALE TASK' : a.kind === 'captain' ? 'CAPTAINCY TASK' : a.kind === 'finale' ? 'GRAND FINALE TASK' : 'WEEKLY LUXURY TASK';
     T(kl + '  ·  ' + info.type.toUpperCase(), 640, 112, 18, a.kind === 'captain' ? C.gold : a.kind === 'finale' ? C.pink : C.teal, 'center', { w: 800 });
     goldText(info.name, 640, 168, 66);
     TW(tk.desc, 640, 230, 860, 19, '#fff', 'center');

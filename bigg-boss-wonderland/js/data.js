@@ -68,3 +68,9 @@ const HOSTL = {
   scoutBad: ['Scout, the whole country saw you with Love... and so did Kashvi.'],
   scoutGood: ['Scout! Kashvi sent a message: "So proud of you."']
 };
+
+/* ---------- Bigg Boss 20 flavour (from research: Tathas-two theme, Room 2X, Kaal Kothri) ---------- */
+const ANN = ['that every housemate wears their mic at all times.', 'that nobody sleeps before lights-out.', 'that Room 2X is open. A life can be taken - or given.', 'that ration is earned in tasks, not given.', 'that housemates speak only in Hindi.', 'that rule-breakers will see the Kaal Kothri.', 'that one housemate can win the Ticket to Finale.', 'that the house prepares for its Grand Finale.'];
+const RULES = ['Always wear your mic.', 'No sleeping during the day.', 'No violence - ever.', 'Never discuss nominations.', 'Speak only in Hindi.', 'Never leave without permission.'];
+const TRIVIA = ['BB20\'s theme was "Tathas-two": every housemate started with 2 lives.', 'In Room 2X a housemate could TAKE a life - or GIVE one away.', 'Kaal Kothri is the Bigg Boss jail. Visit the JAIL room to bail someone out!', 'The captain is safe from nominations for the week.', 'The Ticket to Finale is a direct pass to the last week.', 'Every morning in the house starts with a wake-up song.', 'Real BB20 (Dec 2026): Yung DSA lifted the trophy, Qazi was runner-up and Scout made the Top 3.'];
+LINES.jail = ['Mujhe bahar nikalo!', 'Bigg Boss, ye galat hai!', 'Koi toh bail karo!', 'Kaal Kothri is so cold...'];

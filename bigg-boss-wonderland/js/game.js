@@ -23,7 +23,7 @@ function newGame(pcId, dId) {
   CAST.forEach(a => { G.nnb[a.id] = {}; CAST.forEach(b => { if (a.id !== b.id) G.nnb[a.id][b.id] = (G.nnb[b.id] && G.nnb[b.id][a.id] != null) ? G.nnb[b.id][a.id] : Math.round(rand(-40, 40)); }); });
   if (pc.id === 'scout') G.bond.love = 30;
 }
-function startWeek() { G.ap = G.apMax; G.weekStats = {}; G.loveDone = false; G.eventDone = false; G.captain = null; G.double = G.week === 5; go('weekcard'); }
+function startWeek() { G.ap = G.apMax; G.weekStats = {}; G.loveDone = false; G.eventDone = false; G.captain = null; G.double = G.week === 5; G.micDone = false; const jp = aliveNPC().filter(id => !(G.pc.id === 'scout' && id === 'love')); G.jailed = G.week >= 2 && jp.length > 3 && Math.random() < .75 ? pick(jp) : null; go('weekcard'); }
 function afterHouse() {
   const id = G.week % 2 ? 'chairs' : 'tug';
   const pool = shuffle(aliveNPC()), cont = pool.slice(0, id === 'chairs' ? 4 : 3);
@@ -38,9 +38,10 @@ function afterHouse() {
 function weeklyTask() {
   const pool = ['torture', 'pillow', 'cake', 'ration', 'punch'].filter(x => x !== G.lastTask), id = pick(pool); G.lastTask = id;
   const noms = G.noms.by[G.pc.id] || [], cands = noms.filter(x => x !== G.pc.id && G.alive.includes(x));
-  const opp = cands.length ? pick(cands) : pick(aliveNPC());
-  go('task', { id, kind: 'weekly', opp: [opp], cb: r => {
+  const opp = cands.length ? pick(cands) : pick(aliveNPC()), ticket = G.week === WEEKS - 1;
+  go('task', { id, kind: 'weekly', ticket, opp: [opp], cb: r => {
     G.tasksPlayed++; G.weekStats.task = r.win;
+    if (ticket && r.win) { G.ticket = true; toast('TICKET TO FINALE! You cannot be nominated next week.', C.gold); }
     if (r.win) { addFame(G.pc.id, 12); G.tasksWon++; addFame(opp, -3); } else { addFame(G.pc.id, -3); addFame(opp, 8); }
     go('wkv');
   } });
@@ -64,7 +65,7 @@ function finalizeNoms(myPicks) {
   log.push([G.pc.id, myPicks]);
   for (const n in G.npcPicks) { if (!G.alive.includes(n)) continue; G.npcPicks[n].forEach(t => add(n, t)); log.push([n, G.npcPicks[n]]); }
   let tokenUsed = false;
-  if (G.token && votes[G.pc.id]) { G.token = false; tokenUsed = true; }
+  if (G.ticket && G.week === WEEKS) tokenUsed = 'ticket'; else if (G.token && votes[G.pc.id]) { G.token = false; tokenUsed = true; }
   const list = Object.keys(votes).filter(id => id !== G.captain && !(tokenUsed && id === G.pc.id)).sort((a, b) => votes[b] - votes[a] || Math.random() - .5).slice(0, G.double ? 5 : 4);
   G.noms = { votes, by, log, list, tokenUsed };
 }
@@ -100,6 +101,7 @@ SC.title = {
     if (button(510, 456, 260, 66, 'PLAY', { key: ['Enter', 'Space'], size: 34 })) go('select');
     if (button(510, 534, 260, 46, 'HOW TO PLAY', { theme: 'teal', size: 19, key: 'KeyH' })) go('help');
     if (button(W - 76, 14, 60, 44, AU.muted ? '🔇' : '🔊', { theme: 'dark', size: 20 })) { AU.muted = !AU.muted; }
+    { const tv = 'DID YOU KNOW?  ' + TRIVIA[Math.floor(CLOCK / 5) % TRIVIA.length]; ctx.font = `700 14px ${FB}`; const tw = ctx.measureText(tv).width + 36; rr(640 - tw / 2, 590, tw, 30, 15); ctx.fillStyle = 'rgba(10,4,24,.82)'; ctx.fill(); ctx.strokeStyle = 'rgba(247,201,72,.5)'; ctx.lineWidth = 1.5; ctx.stroke(); T(tv, 640, 605, 14, '#ffe9a8', 'center', { w: 700, sh: false }); }
     T('Unofficial fan-made parody game. Not affiliated with Bigg Boss, Colors TV, JioHotstar or Endemol. All characters are cartoon caricatures.', 640, 712, 11, 'rgba(233,220,255,.55)', 'center', { w: 600, sh: false });
   }
 };
@@ -180,17 +182,23 @@ SC.story = {
 
 /* ========== WEEK CARD ========== */
 SC.weekcard = {
-  enter() { music('stage'); sfx.drum(); },
+  enter() { music('stage'); sfx.drum(); [659, 784, 880, 784, 988, 1175].forEach((f, i) => tone(f, .16, 'triangle', .045, 0, .5 + i * .14)); },
   frame() {
     houseDim(.6);
+    for (let i = 0; i < 4; i++) T(i % 2 ? '♪' : '♫', 330 + i * 207 + Math.sin(CLOCK * 3 + i) * 8, 72 + Math.sin(CLOCK * 4 + i * 1.7) * 5, 24, C.teal, 'center', { w: 800 });
+    T('DAY ' + ((G.week - 1) * 7 + 1) + '  ·  WAKE-UP SONG!  Good morning, housemates!', 640, 74, 18, C.teal, 'center', { w: 800 });
     const s = ease.back(Math.min(1, this.t * 2)); ctx.save(); ctx.translate(640, 170); ctx.scale(s, s); goldText('WEEK ' + G.week, 0, 0, 110); ctx.restore();
-    glass(290, 250, 700, 300);
+    glass(290, 244, 700, 300);
     const lines = [];
     if (G.week === WEEKS) lines.push(['FINALE WEEK!', 'Survive this weekend and you reach the Grand Finale.', C.gold]);
     if (G.double) lines.push(['DOUBLE EVICTION', 'TWO housemates leave this Weekend Ka Vaar.', C.red]);
     if (G.pc.id === 'scout' && G.week === 4) lines.push(['FAMILY WEEK', 'Someone special is coming to visit you...', C.pink]);
+    lines.push(['BIGG BOSS CHAHTE HAIN...', ('"...' + ANN[(G.week - 1) % ANN.length] + '"').slice(0, Math.floor(this.t * 45)), C.gold]);
+    if (G.jailed) lines.push(['KAAL KOTHRI', byId(G.jailed).name + ' starts the week in jail. Visit the JAIL room to bail them out (+bond).', C.red]);
+    if (G.week === WEEKS - 1) lines.push(['TICKET TO FINALE', 'Win this week\'s task and you cannot be nominated in finale week!', C.gold]);
     lines.push(['THIS WEEK', 'House time  →  Captaincy: ' + (G.week % 2 ? 'MUSICAL CHAIRS' : 'TUG OF WAR') + '  →  Nominations  →  Weekly task  →  Weekend Ka Vaar', '#fff']);
-    let y = 290; lines.forEach(([h, d, c]) => { T(h, 330, y, 20, c, 'left', { w: 800, f: FH }); y += 28; y += TW(d, 330, y, 620, 17, '#e9dcff', 'left') + 14; });
+    let y = 280; lines.forEach(([h, d, c]) => { T(h, 330, y, 18, c, 'left', { w: 800, f: FH }); y += 24; y += TW(d, 330, y, 620, 16, '#e9dcff', 'left') + 8; });
+    T('HOUSE RULE: ' + RULES[(G.week - 1) % RULES.length], 640, 506, 14, '#ffd6e8', 'center', { w: 700 });
     T('Housemates left: ' + G.alive.length + '   ·   Your fame: ' + Math.round(G.fame[G.pc.id]) + (G.pc.id === 'scout' ? '   ·   Kashvi trust: ' + Math.round(G.trust) + '%' : ''), 640, 528, 15, C.dim, 'center', { w: 800 });
     if (button(510, 580, 260, 62, 'START WEEK', { key: ['Enter', 'Space'], size: 26 })) go('house');
   }
@@ -242,7 +250,7 @@ SC.nomreveal = {
     });
     if (this.done) {
       const me = N.list.includes(G.pc.id);
-      T(N.tokenUsed ? '🛡 Your IMMUNITY TOKEN saved you from nomination!' : me ? 'YOU ARE NOMINATED! Win the weekly task to win over the fans.' : G.captain === G.pc.id ? 'Captain\'s immunity keeps you safe this week.' : 'You are SAFE from nomination this week.', 860, 610, 18, me ? C.red : C.green, 'center', { w: 800 });
+      T(N.tokenUsed === 'ticket' ? '🎫 Your TICKET TO FINALE keeps you safe this week!' : N.tokenUsed ? '🛡 Your IMMUNITY TOKEN saved you from nomination!' : me ? 'YOU ARE NOMINATED! Win the weekly task to win over the fans.' : G.captain === G.pc.id ? 'Captain\'s immunity keeps you safe this week.' : 'You are SAFE from nomination this week.', 860, 610, 18, me ? C.red : C.green, 'center', { w: 800 });
       if (button(740, 640, 260, 60, 'WEEKLY TASK ▶', { key: ['Enter', 'Space'], size: 22 })) weeklyTask();
     }
   }
@@ -441,7 +449,13 @@ function drawTransition(dt) {
   if (a > .65) { ctx.globalAlpha = (a - .65) / .35; drawEye(W / 2, H / 2, .8, CLOCK, false); ctx.globalAlpha = 1; }
 }
 function loop(now) {
-  const dt = Math.min(.05, (now - last) / 1000); last = now; CLOCK += dt;
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  tick(dt);
+  requestAnimationFrame(loop);
+}
+window.step = (n = 1, dt = 1 / 60) => { for (let i = 0; i < n; i++) tick(dt); };
+function tick(dt) {
+  CLOCK += dt;
   try {
     musicTick();
     ctx = MAIN; ctx.setTransform(K, 0, 0, K, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -457,6 +471,5 @@ function loop(now) {
     drawTransition(dt);
   } catch (e) { console.error(e); window.__lastErr = e; }
   endInputFrame();
-  requestAnimationFrame(loop);
 }
 addEventListener('load', () => { setScene('title'); requestAnimationFrame(loop); });

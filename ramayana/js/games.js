@@ -639,10 +639,11 @@ class Catch extends Base {
   constructor(ch) {
     super(ch); this.mode = ch.cfg.mode; this.need = 24; this.got = 0; this.items = []; this.spawnT = .6; this.hearts = this.maxHearts = 3; this.col = [];
     this.me = new Actor(ch.hero, 640, GROUND + 20, { s: 1.15, pose: 'basket' }); this.me.weapon = null; this.out = {}; this.tx = 640;
-    this.good = this.mode === 'garland' ? ['marigold', 'jasmine', 'rose', 'lotusF'] : ['mango', 'banana', 'jamun', 'marigold', 'lotusF'];
-    this.bad = this.mode === 'garland' ? ['thorn'] : ['snake', 'stone'];
+    if (this.mode === 'berries') this.shab = new Actor('shabari', 150, GROUND + 14, { s: 1.05, pose: 'bless', dir: 1 });
+    this.good = this.mode === 'garland' ? ['marigold', 'jasmine', 'rose', 'lotusF'] : this.mode === 'berries' ? ['jamun', 'jamun', 'mango', 'banana'] : ['mango', 'banana', 'jamun', 'marigold', 'lotusF'];
+    this.bad = this.mode === 'garland' ? ['thorn'] : this.mode === 'berries' ? ['stone', 'thorn'] : ['snake', 'stone'];
     this.loseMsg = this.mode === 'garland' ? 'Thorns pricked your fingers. Try again, gently!' : 'The forest is wild! Watch for snakes and stones.';
-    this.banner(this.mode === 'garland' ? 'Weave the varmala!' : 'Gather for the ashram!');
+    this.banner(this.mode === 'garland' ? 'Weave the varmala!' : this.mode === 'berries' ? 'Gather sweet fruits for Rama!' : 'Gather for the ashram!');
   }
   update(dt) {
     this.tickBase(dt); const me = this.me;
@@ -654,7 +655,7 @@ class Catch extends Base {
       if (Math.abs(dx) > 4) me.dir = Math.sign(dx);
       me.pose = Math.abs(mv) > 1.5 ? 'basketwalk' : 'basket';
     }
-    me.update(dt);
+    me.update(dt); if (this.shab) this.shab.update(dt);
     const lvl = this.got / this.need;
     this.spawnT -= dt;
     if (this.spawnT <= 0 && !this.res) { this.spawnT = lerp(.75, .42, lvl); const bad = Math.random() < .2 + lvl * .15, k = pick(bad ? this.bad : this.good); this.items.push({ k, x: rand(70, W - 70), y: -30, vy: rand(150, 210) + lvl * 150, vx: rand(-20, 20), rot: rand(0, 6), vr: rand(-2, 2), sw: rand(0, 6) }); }
@@ -672,7 +673,8 @@ class Catch extends Base {
   }
   draw() {
     drawBG(this.ch.bg, 0, this.t);
-    if (this.mode === 'forest') hut(1110, 600, .9);
+    if (this.mode === 'forest' || this.mode === 'berries') hut(1110, 600, .9);
+    if (this.mode === 'berries' && this.shab) this.shab.draw({});
     this.me.draw({ out: this.out });
     if (this.out.hF) basket(this.out.hF[0] + this.me.dir * 6, this.out.hF[1] + 14, this.got);
     for (const it of this.items) drawItem(it.k, it.x, it.y, it.rot, this.t);

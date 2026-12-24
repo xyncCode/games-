@@ -10,7 +10,7 @@ function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } 
 VOICE.on = SAVE.voice !== false;
 
 const S = { scene: 'title', t: 0, chId: null, cine: null, game: null, endT: 0, paused: false, trans: null, res: null, credT: 0 };
-const ENGINE_NAME = { crossing: 'River Crossing', butter: 'Makhan Heist', chase: 'Chase', mortar: 'Crawl & Pull', herd: 'Herding', crane: 'Boss Battle', rhythm: 'Rhythm Dance', govardhan: 'Shelter', melody: 'Melody', arena: 'Wrestling Arena' };
+const ENGINE_NAME = { crossing: 'River Crossing', butter: 'Makhan Heist', chase: 'Chase', mortar: 'Crawl & Pull', herd: 'Herding', crane: 'Boss Battle', rhythm: 'Rhythm Dance', govardhan: 'Shelter', melody: 'Melody', handi: 'Human Pyramid', fire: 'Rescue', arena: 'Wrestling Arena' };
 const CTRL = {
   crossing: [['Hold → / mouse', 'Wade forward'], ['Let go', 'Brace when a big wave (!) comes']],
   butter: [['Click a pot / ← →', 'Choose a pot'], ['Hold mouse / Space', 'Climb up & eat'], ['Let go', 'Duck when the anklets jingle']],
@@ -21,9 +21,11 @@ const CTRL = {
   rhythm: [['Click a hood / 1–5', 'Hit as the ring closes'], ['A S D F G', 'Also play the hoods']],
   govardhan: [['Mouse / ← →', 'Slide the hill'], ['Watch the wind', 'Rain slants sideways'], ['⚡ warning', 'Catch lightning on the hill']],
   melody: [['Watch & listen', 'Lotuses light up'], ['Click / 1–5', 'Play them back in order']],
+  handi: [['Click / Space', 'Drop the climber when he is right on top'], ['Watch the sway', 'Wobbly stacks swing more'], ['Click / Space', 'Swing when the pot is above Kanha']],
+  fire: [['Mouse / arrows', 'Walk with Krishna'], ['The glow', 'Cows inside it follow the flute'], ['Hold mouse / Space', 'Swallow the fire at the end']],
   arena: [['Space / click', 'Slip aside, then grab a tusk'], ['↓  /  ↑', 'Duck punches / jump sweeps'], ['Click / Space', 'Strike Chanura']],
 };
-const HOWTO_POSE = { crossing: 'headcarry', butter: 'eat', chase: 'run', mortar: 'tug', herd: 'flute', crane: 'victory', rhythm: 'dance', govardhan: 'govardhan', melody: 'flute', arena: 'hold' };
+const HOWTO_POSE = { crossing: 'headcarry', butter: 'eat', chase: 'run', mortar: 'tug', herd: 'flute', crane: 'victory', rhythm: 'dance', govardhan: 'govardhan', melody: 'flute', handi: 'lift', fire: 'flute', arena: 'hold' };
 
 /* ---------- transitions ---------- */
 function go(fn) { if (S.trans) return; S.trans = { t: 0, fn, done: false }; }
@@ -72,6 +74,7 @@ function drawProp(pr, t) {
   else if (k === 'crane') drawCrane(x, y + Math.sin(t * 1.6) * 10, s, t, { dir: -1 });
   else if (k === 'kaliya') kaliyaProp(x, y, s, t);
   else if (k === 'peacock') drawPeacock(x, y, s, t, { fan: o.fan || 0, dir: o.dir || -1 });
+  else if (k === 'flames') { for (let i = 0; i < 5; i++) { const fx = x + (i - 2) * 46 * s, h = (70 + 40 * Math.sin(t * 7 + i * 1.7)) * s * (i % 2 ? .8 : 1.1); ctx.fillStyle = i % 2 ? '#ffb02e' : '#ff5a1f'; ctx.beginPath(); ctx.moveTo(fx - 26 * s, y); ctx.quadraticCurveTo(fx - 20 * s, y - h * .6, fx + 4 * Math.sin(t * 9 + i) * s, y - h); ctx.quadraticCurveTo(fx + 20 * s, y - h * .6, fx + 26 * s, y); ctx.fill(); ctx.fillStyle = '#ffe27a'; ctx.beginPath(); ctx.moveTo(fx - 10 * s, y); ctx.quadraticCurveTo(fx, y - h * .55, fx + 10 * s, y); ctx.fill(); } }
   else if (k === 'elephant') drawElephant(x, y, s, t, { dir: o.dir || -1 });
 }
 function updCine(dt) {
@@ -128,7 +131,7 @@ function drawTitle(dt) {
   goldText('KRISHNA LEELA', W / 2, 122, 88);
   T('T H E   D I V I N E   P L A Y', W / 2, 184, 22, '#ffe9b8', 'center', { w: 700, stroke: '#0a0418', sw: 4 });
   const done = ORDER.filter(id => SAVE.done[id]).length;
-  if (button(W / 2 - 180, 600, 360, 64, done ? 'Continue the Leela ▶' : 'Begin the Leela ▶', { theme: 'saffron', size: 24, sub: '10 stories of Krishna · ' + done + ' / 10 played', key: 'Enter' })) { sfx.conch(); go(() => { S.scene = 'map'; }); }
+  if (button(W / 2 - 180, 600, 360, 64, done ? 'Continue the Leela ▶' : 'Begin the Leela ▶', { theme: 'saffron', size: 24, sub: ORDER.length + ' stories of Krishna · ' + done + ' / ' + ORDER.length + ' played', key: 'Enter' })) { sfx.conch(); go(() => { S.scene = 'map'; }); }
   if (button(20, 660, 200, 44, (VOICE.on ? '🔊 Narration ON' : '🔇 Narration OFF'), { theme: 'dark', size: 16 })) { VOICE.on = !VOICE.on; SAVE.voice = VOICE.on; save(); if (VOICE.on) speak('Narration on.'); else hush(); }
   if (button(W - 220, 660, 200, 44, AU.muted ? '🔈 Sound OFF' : '🎵 Sound ON', { theme: 'dark', size: 16 })) { AU.muted = !AU.muted; if (AU.muted) hush(); }
   T('Inspired by the Bhagavata Purana · told with devotion', W / 2, 700, 14, 'rgba(255,230,190,.75)', 'center', { w: 600, sh: false });
@@ -139,7 +142,7 @@ function drawMap() {
   drawBG('vrindavan', CLOCK * 4, CLOCK); ctx.fillStyle = 'rgba(6,4,24,.55)'; ctx.fillRect(0, 0, W, H);
   goldText('The Leelas of Krishna', W / 2, 50, 46);
   if (button(20, 20, 120, 42, '◀ Back', { theme: 'dark', size: 17, key: 'Escape' })) go(() => { S.scene = 'title'; });
-  const cols = 5, tw = 228, th = 214, gap = 14, x0 = (W - (cols * tw + (cols - 1) * gap)) / 2, y0 = 100;
+  const big = ORDER.length > 10, cols = big ? 6 : 5, tw = big ? 190 : 228, th = 214, gap = big ? 12 : 14, x0 = (W - (cols * tw + (cols - 1) * gap)) / 2, y0 = 100;
   ORDER.forEach((id, i) => {
     const ch = CH[id], x = x0 + (i % cols) * (tw + gap), y = y0 + Math.floor(i / cols) * (th + gap), un = isUnlocked(id), hov = un && hoverIn(x, y, tw, th);
     ctx.save(); if (!un) ctx.globalAlpha = .55; if (hov) { ctx.shadowColor = '#ffd27a'; ctx.shadowBlur = 24; }
@@ -158,6 +161,8 @@ function drawMap() {
   });
   const total = ORDER.reduce((s, id) => s + (SAVE.stars[id] || 0), 0);
   T('★ ' + total + ' / ' + ORDER.length * 3, W - 30, 50, 20, '#ffd23f', 'right', { w: 800, stroke: '#0a0418', sw: 4 });
+  const named = ORDER.filter(id => SAVE.stars[id] > 0).length;
+  T('🪈 Names of Krishna: ' + named + ' / ' + ORDER.length, W - 30, 78, 14, '#ffd27a', 'right', { w: 700, stroke: '#0a0418', sw: 3 });
   const next = ORDER.find(id => !SAVE.done[id] && isUnlocked(id));
   if (next) { if (button(W / 2 - 190, 580, 380, 56, (SAVE.done[ORDER[0]] ? 'Continue: ' : 'Begin: ') + CH[next].title, { theme: 'saffron', size: 19, key: 'Enter' })) go(() => startChapter(next)); }
   else if (button(W / 2 - 190, 580, 380, 56, 'Watch the Ending ▶', { theme: 'saffron', size: 20, key: 'Enter' })) go(startEnding);
@@ -216,6 +221,7 @@ function drawResult(dt) {
     goldText('Leela Complete', W / 2, 168, 50);
     for (let k = 0; k < 3; k++) { const on = k < r.stars, ap = clamp((S.t - .3 - k * .25) * 4, 0, 1), s = on ? .6 + .4 * ease.back(ap) : 1; ctx.save(); ctx.translate(W / 2 + (k - 1) * 90, 250 - (k === 1 ? 14 : 0)); ctx.scale(s, s); T('★', 0, 0, 82, on && ap > 0 ? '#ffd23f' : 'rgba(255,255,255,.16)', 'center', { w: 900, stroke: on && ap > 0 ? '#7a4a04' : null, sw: 6 }); ctx.restore(); if (on && Math.abs(S.t - .3 - k * .25) < dt) { sfx.chime(); sparks(W / 2 + (k - 1) * 90, 250, 16); } }
     TW(ch.win, W / 2 - 300, 330, 600, 21, '#fff1d6', 'left', { w: 600, lh: 30 });
+    const nm = NAMES[S.chId]; if (nm) { const ap = clamp((S.t - 1.1) * 3, 0, 1); ctx.save(); ctx.globalAlpha = ap; T('NAME EARNED', W / 2, 452, 13, 'rgba(255,220,170,.75)', 'center', { w: 800, sh: false }); T(nm[0] + '  ·  ' + nm[1], W / 2, 480, 22, '#ffd23f', 'center', { w: 800, sh: false }); ctx.restore(); }
     const last = ORDER.indexOf(S.chId) === ORDER.length - 1;
     if (button(W / 2 - 300, 520, 270, 60, last ? 'The Ending ▶' : 'Continue ▶', { theme: 'saffron', size: 22, key: ['Enter', 'Space'] })) go(nextChapter);
     if (button(W / 2 - 14, 520, 150, 60, 'Replay', { theme: 'gold', size: 20 })) go(playChapter);
@@ -230,6 +236,15 @@ function drawResult(dt) {
     if (button(W / 2 + 162, 520, 140, 60, 'Chapters', { theme: 'dark', size: 18, key: 'Escape' })) go(() => { S.scene = 'map'; S.game = null; music('calm'); });
     if (!canSkip) T('Skip unlocks after 3 tries (' + fails + ' / 3)', W / 2 + 56, 596, 13, 'rgba(255,220,190,.65)', 'center', { w: 600, sh: false });
   }
+  ctx.restore();
+  wisdom(S.chId, r.win);
+}
+function wisdom(id, win) {
+  const sh = win && SHLOKA[id], f = FACTS[id]; if (!sh && !f) return;
+  const ap = clamp((S.t - .8) * 2, 0, 1); ctx.save(); ctx.globalAlpha = ap;
+  glass(W / 2 - 470, 626, 940, 80, { r: 18, c1: 'rgba(60,30,8,.9)', c2: 'rgba(30,14,4,.9)' });
+  if (sh) { T('🕉 ' + sh[0], W / 2, 654, 19, '#ffd27a', 'center', { w: 700, sh: false }); T(sh[1], W / 2, 684, 15, 'rgba(255,240,220,.85)', 'center', { w: 500, sh: false }); }
+  else { T('DID YOU KNOW?', W / 2 - 450, 646, 13, '#ffb347', 'left', { w: 800, sh: false }); TW(f, W / 2 - 450, 666, 900, 15, '#fff1d6', 'left', { w: 500, lh: 19 }); }
   ctx.restore();
 }
 

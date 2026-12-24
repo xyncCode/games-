@@ -29,7 +29,8 @@ const SPOTS = [
   { id: 'gym', x: 505, y: 612, label: 'Work out', icon: '💪', col: '#ff3d55' },
   { id: 'confess', x: 960, y: 434, label: 'Confession Room', icon: '👁', col: '#f7c948' },
   { id: 'fame', x: 1060, y: 600, label: 'Wall of Fame (bonds)', icon: '★', col: '#b07cff' },
-  { id: 'sleep', x: 1010, y: 236, label: 'Sleep (end the day)', icon: '☾', col: '#8fd8ff' }
+  { id: 'sleep', x: 1010, y: 236, label: 'Sleep (end the day)', icon: '☾', col: '#8fd8ff' },
+  { id: 'r2x', x: 945, y: 668, label: 'Room 2X (take or give a life)', icon: '2X', col: '#ff4fa0' }
 ];
 const doorRect = d => d.v ? { x: d.x - 28, y: d.y - 38, w: 56, h: 76 } : { x: d.x - 38, y: d.y - 28, w: 76, h: 56 };
 const inR = (r, x, y, m = 0) => x >= r.x + m && x <= r.x + r.w - m && y >= r.y + m && y <= r.y + r.h - m;
@@ -152,8 +153,8 @@ SC.house = {
   enter() {
     music('house');
     HS.ents = []; HS.modal = null; HS.target = null; HS.lineT = 3; HS.loveWalk = false; HS.kashvi = null; HS.fight = null;
-    HS.pl = mkEnt(G.pc, 640, 380, true); HS.ents.push(HS.pl);
-    aliveNPC().forEach(id => { const k = pick(['K', 'L', 'B', 'G', 'A', 'L']), p = randPointIn(k); HS.ents.push(mkEnt(byId(id), p.x, p.y)); });
+    HS.pl = mkEnt(G.pc, 640, 380, true); HS.ents.push(HS.pl); HS.micT = rand(9, 20);
+    aliveNPC().forEach(id => { const k = pick(['K', 'L', 'B', 'G', 'A', 'L']), p = randPointIn(k), e = mkEnt(byId(id), p.x, p.y); if (id === G.jailed) { e.x = 1170; e.y = 470; e.jail = true; } HS.ents.push(e); });
     if (G.pc.id === 'scout' && G.week === 4 && !G.kvisitDone) {
       const k = mkEnt(KASHVI, 640, 150); k.speed = 150; k.special = 'kashvi'; HS.kashvi = k; HS.ents.push(k);
       toast('FAMILY WEEK! Kashvi has entered the house!', C.gold); sfx.win();
@@ -176,11 +177,13 @@ SC.house = {
       if (e.special === 'kashvi') { if (e.leaving) { e.alpha -= dt; if (e.alpha <= 0) e.dead = true; continue; } if (!modal) { if (Math.hypot(e.x - pl.x, e.y - pl.y) > 70) { if (!e.path.length || (e.rp = (e.rp || 0) + dt) > .5) { e.rp = 0; e.path = findPath(e.x, e.y, pl.x + 40, pl.y); } stepEnt(e, dt); } else { e.moving = false; openKashviVisit(); } } continue; }
       if (modal && HS.modal && HS.modal.npc === e) { e.moving = false; continue; }
       if (HS.loveWalk && e.id === 'love' && !modal) { const d = Math.hypot(e.x - pl.x, e.y - pl.y); HS.loveT = (HS.loveT || 0) + dt; if (d > 64 && HS.loveT < 8) { if (!e.path.length || (e.rp = (e.rp || 0) + dt) > .5) { e.rp = 0; e.path = findPath(e.x, e.y, pl.x + 44, pl.y); } e.speed = 160; stepEnt(e, dt); } else { HS.loveWalk = false; e.path = []; e.speed = 100; openLoveTemptation(e); } continue; }
+      if (e.jail) { e.moving = false; if (!e.bub && Math.random() < dt * .25) say(e, pick(LINES.jail), C.red); continue; }
       if (!e.path.length) { e.idle -= dt; if (e.idle <= 0) { const p = randPointIn(pick(Object.keys(ROOMS).filter(k => k !== 'J'))); e.path = findPath(e.x, e.y, p.x, p.y); e.idle = rand(1.5, 5); } e.moving = false; }
       else stepEnt(e, dt);
     }
     HS.ents = HS.ents.filter(e => !e.dead);
     HS.lineT -= dt;
+    if (!modal && !G.micDone && G.week >= 2) { HS.micT -= dt; if (HS.micT <= 0) { G.micDone = true; if (Math.random() < .65) openMic(); } }
     if (HS.lineT <= 0 && !modal) { HS.lineT = rand(2.5, 5); const e = pick(HS.ents.filter(e => !e.pc && !e.special)); if (e) say(e, pick(LINES.idle)); }
     if (HS.fight) { HS.fight.t -= dt; if (HS.fight.t <= 0) HS.fight = null; }
     if (HS.target && !modal) { const tg = HS.target, tx = tg.e ? tg.e.x : tg.s.x, ty = tg.e ? tg.e.y : tg.s.y; if (Math.hypot(tx - pl.x, ty - pl.y) < (tg.e ? 64 : 46)) { pl.path = []; HS.target = null; tg.e ? openNpc(tg.e) : openSpot(tg.s); } else if (tg.e && !pl.path.length) pl.path = findPath(pl.x, pl.y, tx, ty); }
@@ -268,6 +271,7 @@ function result(who, title, text, col) { openDialog({ who, title, text, col, opt
 function npcAction(e, act) {
   const id = e.id, CHR = pstat('CHR');
   if (act === 'chat') { const b = Math.round((8 + (CHR - 5) * 1.2 + rand(-2, 3)) * (G.pc.id === 'love' ? 1.5 : 1)); addBond(id, b); addFame(G.pc.id, 1); say(e, pick(LINES.chat), C.green); floatText('+' + b + ' bond', e.x, e.y - 100, C.green, 20); sfx.good(); HS.modal = null; }
+  if (act === 'bail') { e.jail = false; G.jailed = null; addBond(id, 25); addFame(G.pc.id, 3); e.idle = 0; say(e, 'Thank you yaar!', C.green); result(e.c, 'BAILED OUT!', e.c.name + ' walks out of Kaal Kothri thanks to you. +25 bond, +3 fame.', C.gold); confetti(e.x, e.y - 60, 30); sfx.win(); }
   if (act === 'roast') { const f = Math.round((6 + rand(0, 3)) * (G.pc.id === 'yung' ? 2 : 1)); addFame(G.pc.id, f); addBond(id, -16); say(e, pick(LINES.roast), C.red); say(HS.pl, 'Footage le lo!', C.gold); floatText('+' + f + ' fame', HS.pl.x, HS.pl.y - 100, C.teal, 22); floatText('-16 bond', e.x, e.y - 100, C.red, 20); hitFX(C.red, .2); sfx.bad(); HS.fight = { a: HS.pl, b: e, t: 2 }; HS.modal = null; }
   if (act === 'ally') { if (G.bond[id] >= 45) { G.allies.add(id); addBond(id, 5); result(e.c, 'ALLIANCE FORMED!', e.c.name + ' shakes your hand. Allies never nominate you and bring you fan votes.', C.green); sfx.win(); } else { addBond(id, -4); result(e.c, 'REJECTED', '"Alliance? We barely know each other!" (needs 45+ bond)', C.red); sfx.bad(); } }
   if (act !== 'gossip') spend(1);
@@ -287,6 +291,11 @@ function spotAction(s, arg) {
     if (arg === 'fans') { addFame(G.pc.id, 6 * k); result(BIGBOSS, 'THE FANS HEARD YOU', 'Your heartfelt confession touched the country. +' + 6 * k + ' fame.', C.teal); }
     if (arg === 'power') { if (!G.token && Math.random() < (k === 2 ? .6 : .35)) { G.token = true; result(BIGBOSS, 'SECRET POWER!', 'Bigg Boss grants you an IMMUNITY TOKEN. It will save you from the next nomination.', C.gold); sfx.win(); } else result(BIGBOSS, 'NOT THIS TIME', '"Scout ho ya koi bhi... rules are rules." No power for you.', C.red); }
   }
+}
+function openMic() {
+  openDialog({ who: BIGBOSS, title: 'APNA MIC PEHEN LIJIYE!', text: '"' + G.pc.name + ', aapka mic band hai. Turant pehen lijiye!" Bigg Boss has caught you without your mic on.', col: C.red, timer: 3.5,
+    onTimeout: () => { addFame(G.pc.id, -5); result(BIGBOSS, 'RULE BROKEN', 'You ignored Bigg Boss. -5 fame. (Always wear your mic!)', C.red); hitFX(C.red, .2); sfx.bad(); },
+    opts: [{ l: 'Put the mic on right now', f: () => { HS.modal = null; toast('Mic on. Bigg Boss is satisfied.', C.green); sfx.good(); } }] });
 }
 function openLoveTemptation(e) {
   const sc = SCEN[(G.week - 1) % SCEN.length]; G.loveDone = true; say(e, 'Scout... ♥', C.pink);
@@ -346,12 +355,12 @@ function drawModal(dt) {
     drawPortrait(c, 430, 240, 74, { glow: G.allies.has(c.id) ? C.green : C.gold, mood: b < -25 ? 'angry' : b > 35 ? 'happy' : 'neutral' });
     goldText(c.name, 520, 182, 40, { al: 'left' }); T(c.tag, 522, 216, 16, C.dim, 'left');
     T('BOND', 522, 246, 12, C.dim, 'left', { w: 800, sh: false }); bar(522, 256, 300, 16, (b + 100) / 200, b < 0 ? C.red : C.green); T((b > 0 ? '+' : '') + Math.round(b), 832, 264, 15, '#fff', 'left', { w: 800 });
-    if (G.allies.has(c.id)) T('🤝 YOUR ALLY', 522, 294, 15, C.green, 'left', { w: 800 });
+    if (e.jail) T('⛓ LOCKED IN KAAL KOTHRI', 522, 294, 15, C.red, 'left', { w: 800 }); else if (G.allies.has(c.id)) T('🤝 YOUR ALLY', 522, 294, 15, C.green, 'left', { w: 800 });
     T('Fame ' + Math.round(G.fame[c.id]) + '   ·   STR ' + c.st.STR + ' END ' + c.st.END + ' MND ' + c.st.MND + ' REF ' + c.st.REF, 522, 318, 13, C.dim, 'left', { w: 600 });
-    const opts = [['CHAT', 'Bond +' + Math.round((8 + (pstat('CHR') - 5) * 1.2) * (G.pc.id === 'love' ? 1.5 : 1)), 'green', 'chat'], ['ROAST', 'Fame up, bond -16', 'red', 'roast'], ['GOSSIP', 'Bond +7 (risky)', 'purple', 'gossip'], ['ALLIANCE', G.allies.has(c.id) ? 'Already allies' : 'Needs bond 45+', 'teal', 'ally']];
+    const opts = e.jail ? [['BAIL OUT', 'Free them · bond +25', 'gold', 'bail'], ['CHAT', 'Cheer them up · bond +5', 'green', 'chat'], ['ROAST', 'Fame up, bond -16', 'red', 'roast'], ['LEAVE THEM', 'Walk away', 'dark', 'close']] : [['CHAT', 'Bond +' + Math.round((8 + (pstat('CHR') - 5) * 1.2) * (G.pc.id === 'love' ? 1.5 : 1)), 'green', 'chat'], ['ROAST', 'Fame up, bond -16', 'red', 'roast'], ['GOSSIP', 'Bond +7 (risky)', 'purple', 'gossip'], ['ALLIANCE', G.allies.has(c.id) ? 'Already allies' : 'Needs bond 45+', 'teal', 'ally']];
     opts.forEach(([l, sub, th, act], i) => {
       const x = 360 + (i % 2) * 290, y = 350 + Math.floor(i / 2) * 76;
-      if (button(x, y, 270, 64, l, { theme: th, sub: sub + ' · 1 action', size: 22, dis: !apOk || (act === 'ally' && G.allies.has(c.id)), key: 'Digit' + (i + 1) })) { if (act === 'gossip') HS.modal = { type: 'gossip', npc: e }; else npcAction(e, act); }
+      if (button(x, y, 270, 64, l, { theme: th, sub: sub + ' · 1 action', size: 22, dis: (!apOk && act !== 'close') || (act === 'ally' && G.allies.has(c.id)), key: 'Digit' + (i + 1) })) { if (act === 'gossip') HS.modal = { type: 'gossip', npc: e }; else if (act === 'close') close(); else npcAction(e, act); }
     });
     if (!apOk) T('No actions left today', 640, 510, 14, C.red, 'center', { w: 800 });
     if (button(560, 512, 160, 44, 'CLOSE', { theme: 'dark', size: 18, key: 'Escape' })) close();
@@ -369,6 +378,15 @@ function drawModal(dt) {
     if (s.id === 'pool') { TW('Shoot a vlog by the shark pool. Pure content, pure fame.', 640, 330, 460, 17, '#fff', 'center'); if (button(520, 400, 240, 60, 'SHOOT VLOG', { theme: 'teal', sub: '+4 to +8 fame · 1 action', dis: !apOk, key: 'Enter' })) spotAction(s); }
     if (s.id === 'gym') { TW('Train one stat by +1 for the tasks ahead.', 640, 330, 460, 17, '#fff', 'center'); ['STR', 'END', 'REF'].forEach((k, i) => { if (button(390 + i * 170, 380, 160, 70, STATN[k].toUpperCase(), { theme: 'red', sub: G.st[k] + '/10 · 1 action', size: 19, dis: !apOk || G.st[k] >= 10, key: 'Digit' + (i + 1) })) spotAction(s, k); }); }
     if (s.id === 'confess') { TW('"Aap Confession Room mein hain." What do you want?', 640, 326, 480, 17, '#fff', 'center'); [['HINT', 'Who dislikes you?', 'hint', 'gold'], ['TALK TO FANS', '+6 fame', 'fans', 'teal'], ['SECRET POWER', 'Immunity chance', 'power', 'purple']].forEach(([l, sub, a, th], i) => { if (button(380 + i * 176, 380, 166, 70, l, { theme: th, sub: sub + ' · 1 action', size: 17, dis: !apOk, key: 'Digit' + (i + 1) })) spotAction(s, a); }); }
+    if (s.id === 'r2x') {
+      const al = aliveNPC(), byB = al.slice().sort((a, b) => G.bond[a] - G.bond[b]), foe = byB[0], fr = byB[byB.length - 1];
+      if (G.r2xUsed) TW('Room 2X can only be used ONCE per game. Its door is sealed now.', 640, 336, 460, 17, '#fff', 'center');
+      else {
+        TW('Tathas-two: TAKE a life from your biggest rival (' + byId(foe).name + '), or GIVE one of yours to your closest friend (' + byId(fr).name + '). Once per game.', 640, 326, 480, 16, '#fff', 'center');
+        if (button(380, 400, 250, 66, 'TAKE A LIFE', { theme: 'red', sub: '+1 Jeevandan · fame -6 · 2 actions', size: 20, dis: G.ap < 2, key: 'Digit1' })) { G.r2xUsed = true; G.lives++; addFame(G.pc.id, -6); addBond(foe, -30); spend(2); result(byId(foe), 'LIFE TAKEN!', 'You took a life from ' + byId(foe).name + '. +1 Jeevandan - but the house calls it selfish (fame -6, ' + byId(foe).name + ' bond -30).', C.red); hitFX(C.red, .2); sfx.bad(); }
+        if (button(650, 400, 250, 66, 'GIVE A LIFE', { theme: 'green', sub: G.lives > 0 ? '-1 Jeevandan · fame +10 · 2 actions' : 'You have no life to give', size: 20, dis: G.ap < 2 || G.lives <= 0, key: 'Digit2' })) { G.r2xUsed = true; G.lives--; addFame(G.pc.id, 10); addBond(fr, 40); G.allies.add(fr); spend(2); result(byId(fr), 'LIFE GIVEN!', 'You gave a life to ' + byId(fr).name + '. The country salutes you: +10 fame, and ' + byId(fr).name + ' is now your ally.', C.green); confetti(640, 300, 50); sfx.win(); }
+      }
+    }
     if (s.id === 'fame') { HS.modal = { type: 'bonds' }; return; }
     if (s.id === 'sleep') { HS.modal = { type: 'sleep' }; return; }
     if (button(560, 484, 160, 44, 'CLOSE', { theme: 'dark', size: 18, key: 'Escape' })) close();

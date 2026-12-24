@@ -29,6 +29,14 @@ const LOOK = {
   rakshasa2: { name: 'Rakshasa', skin: '#5c4c7c', dhoti: '#20203a', sash: '#a03a1a', hair: '#0a0806', demon: 1, weapon: 'spear' },
   rakshasa3: { name: 'Rakshasa', skin: '#7a4a3a', dhoti: '#1a2a1a', sash: '#c8890e', hair: '#0a0806', demon: 1, weapon: 'club', armor: 1 },
   akshaya: { name: 'Prince Akshaya', skin: '#8a6a6a', dhoti: '#5a1a1a', sash: '#ffb300', crown: 'small', hair: '#0a0806', mustache: '#0a0806', weapon: 'sword', armor: 1, bulk: 1.12 },
+  janaka: { name: 'King Janaka', skin: '#e6b48a', dhoti: '#f6e7c0', sash: '#2a7a4a', crown: 'tall', hair: '#8a8078', beard: '#cfc8c0', mustache: '#cfc8c0', long: 1 },
+  guha: { name: 'Guha', skin: '#8a5a36', dhoti: '#3a6a3a', sash: '#c8890e', hair: '#120a06', mustache: '#120a06', crown: 'small' },
+  manthara: { name: 'Manthara', skin: '#d8a880', female: 1, saree: '#6a5a3a', blouse: '#8a6a3a', border: '#c8a050', hair: '#b8b0a8' },
+  disguise: { name: 'A Wandering Sage', skin: '#9a6a50', dhoti: '#e8781e', sash: '#c84a1a', sage: 1, hair: '#2a1a10', beard: '#1a1010', mustache: '#1a1010', long: 1 },
+  urmila: { name: 'Urmila', skin: '#f0c49c', female: 1, saree: '#2a6ad0', blouse: '#f6c12e', border: '#ffd76a', hair: '#140a06', bindi: 1 },
+  jambavan: { name: 'Jambavan', skin: '#4a3020', face: '#8a6a4a', dhoti: '#6a4a2a', sash: '#c8890e', crown: 'small', monkey: 1, bulk: 1.18 },
+  shabari: { name: 'Shabari', skin: '#b8845a', female: 1, saree: '#c89048', blouse: '#8a5a2a', border: '#e8c870', hair: '#e8e2da' },
+  tara: { name: 'Queen Tara', skin: '#b87a40', face: '#efc69a', female: 1, saree: '#2a8a8a', blouse: '#f6c12e', border: '#ffd76a', monkey: 1, tail: 1, crown: 'small' },
   guard: { name: 'Guard', skin: '#6a5a4a', dhoti: '#2a1a3a', sash: '#a03a1a', hair: '#0a0806', demon: 1, weapon: 'spear', crown: 'small' },
 };
 const look = id => LOOK[id] || LOOK.rakshasa;
