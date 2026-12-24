@@ -14,7 +14,7 @@ class Base {
     if (this.inv > 0 || this.res) return false;
     this.hearts = Math.max(0, this.hearts - n); this.inv = 1.1; hitFX('#ff3d3d', .4); sfx.hit();
     if (x != null) burst(x, y, 14, { k: 'star', c: ['#ff6a3a', '#ffd23f'], add: true, smin: 80, smax: 260, lmin: .3, lmax: .6 });
-    if (this.hearts <= 0) this.finish(false, 0, this.loseMsg || 'Try again, Kanha!');
+    if (this.hearts <= 0) this.finish(false, 0, this.loseMsg || _t('Try again, Kanha!'));
     return true;
   }
   banner(text, col = '#ffe27a', dur = 2.2) { this.banners.push({ text, col, t: 0, dur }); }
@@ -71,14 +71,14 @@ class Crossing extends Base {
   constructor(ch) {
     super(ch); this.hearts = this.maxHearts = 4; this.LEN = 3000; this.px = 140; this.cam = 0; this.waves = []; this.nextW = 1.2; this.time = 75; this.part = 0; this.stag = 0; this.bolt = null; this.nextBolt = rand(2.5, 5); this.braced = 0;
     this.me = new Actor('vasudeva', 0, GROUND + 8, { s: 1.05, pose: 'headcarry' }); this.out = {};
-    this.loseMsg = 'The flood was too strong. Let go and brace yourself whenever a great wave rises!'; this.banner('Carry the Lord to Gokul');
+    this.loseMsg = _t('The flood was too strong. Let go and brace yourself whenever a great wave rises!'); this.banner(_t('Carry the Lord to Gokul'));
   }
   waterY(x) { let y = 552 + this.part * 62; for (const w of this.waves) { const d = (x - (w.x - this.cam)) / (w.big ? 70 : 54); y -= w.h * Math.exp(-d * d); } return y + Math.sin(x / 40 + this.t * 3) * 3; }
   update(dt) {
     this.tickBase(dt); if (this.res) { this.me.update(dt); return; }
     const pad = padRead([]);
     let mv = (kd('ArrowRight', 'KeyD', 'Space', 'ArrowUp') || (IN.down && !pointerOnHUD())) && this.stag <= 0;
-    this.time -= dt; if (this.time <= 0) { this.finish(false, 0, 'Dawn broke before you reached Gokul. Keep moving whenever the river is calm!'); return; }
+    this.time -= dt; if (this.time <= 0) { this.finish(false, 0, _t('Dawn broke before you reached Gokul. Keep moving whenever the river is calm!')); return; }
     const deep = this.part < .5;
     if (mv) this.px += (deep ? 128 : 190) * dt;
     if (this.stag > 0) { this.stag -= dt; this.px -= 70 * dt; }
@@ -90,18 +90,18 @@ class Crossing extends Base {
     for (const w of this.waves) {
       w.x -= (250 + f * 90) * dt;
       if (!w.done && w.x <= this.px + 10) { w.done = true;
-        if (w.big) { if (mv) { this.hurt(1, this.px - this.cam, 470); this.stag = .7; sfx.splash(); burst(this.px - this.cam, 520, 24, { k: 'drop', c: ['#bfe6ff', '#ffffff'], g: 700, up: -380, smin: 60, smax: 260 }); this.banner('Brace when the wave rises!', 'red', 1.4); }
-          else { this.braced++; sfx.splash(); floatText('Steady!', this.px - this.cam, 360, '#bfe6ff', 26); burst(this.px - this.cam + 40, 520, 14, { k: 'drop', c: ['#bfe6ff', '#ffffff'], g: 700, up: -300, smin: 40, smax: 180 }); } }
+        if (w.big) { if (mv) { this.hurt(1, this.px - this.cam, 470); this.stag = .7; sfx.splash(); burst(this.px - this.cam, 520, 24, { k: 'drop', c: ['#bfe6ff', '#ffffff'], g: 700, up: -380, smin: 60, smax: 260 }); this.banner(_t('Brace when the wave rises!'), 'red', 1.4); }
+          else { this.braced++; sfx.splash(); floatText(_t('Steady!'), this.px - this.cam, 360, '#bfe6ff', 26); burst(this.px - this.cam + 40, 520, 14, { k: 'drop', c: ['#bfe6ff', '#ffffff'], g: 700, up: -300, smin: 40, smax: 180 }); } }
       }
     }
     this.waves = this.waves.filter(w => w.x > this.cam - 200);
-    if (this.px > this.LEN * .7 && this.part === 0) { this.part = .001; this.banner('The Yamuna bows to touch his feet!', '#ffe27a', 2.6); sfx.chime(); }
+    if (this.px > this.LEN * .7 && this.part === 0) { this.part = .001; this.banner(_t('The Yamuna bows to touch his feet!'), '#ffe27a', 2.6); sfx.chime(); }
     if (this.part > 0) this.part = Math.min(1, this.part + dt * .6);
     // storm
     this.nextBolt -= dt; if (this.nextBolt <= 0) { this.nextBolt = rand(3, 6); this.bolt = { x: rand(100, W - 100), t: .35, seed: ri(1, 999) }; FX.flash = .18; FX.fcol = '#dfe6ff'; sfx.thunder(); }
     if (this.bolt) { this.bolt.t -= dt; if (this.bolt.t <= 0) this.bolt = null; }
     this.me.speed = mv ? 1.3 : 1; this.me.x = this.px - this.cam + (this.stag > 0 ? Math.sin(this.t * 40) * 4 : 0); this.me.update(dt);
-    if (this.px >= this.LEN && !this.res) { this.banner('Gokul at last!'); this.finish(true, this.hearts >= 4 ? 3 : this.hearts >= 3 ? 2 : 1); }
+    if (this.px >= this.LEN && !this.res) { this.banner(_t('Gokul at last!')); this.finish(true, this.hearts >= 4 ? 3 : this.hearts >= 3 ? 2 : 1); }
   }
   draw() {
     drawBG('yamuna_storm', this.cam, this.t);
@@ -119,9 +119,9 @@ class Crossing extends Base {
     ctx.beginPath(); for (let x = 0; x <= W; x += 8) { const y = this.waterY(x); x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(200,225,255,.55)'; ctx.stroke();
     for (const w of this.waves) { const sx = w.x - this.cam; if (sx < -100 || sx > W + 100) continue; if (w.big) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = -3; k <= 3; k++) { circ(sx + k * 14, this.waterY(sx + k * 14) + 4, 7 - Math.abs(k)); ctx.fillStyle = 'rgba(230,240,255,.45)'; ctx.fill(); } ctx.restore(); if (!w.done && sx > this.px - this.cam + 30 && sx < this.px - this.cam + 560) { const a = .6 + .4 * Math.sin(this.t * 14); T('!', sx, this.waterY(sx) - 40, 44, `rgba(255,120,90,${a})`, 'center', { w: 900, stroke: '#2a0604', sw: 6 }); } } }
     rainFX(this.t, .28, 130, .4, 5);
-    this.drawHearts(); progressHUD('To Gokul', clamp(this.px / this.LEN, 0, 1), '#7ac8ff');
-    hudPill(W / 2, 92, '🌙 Night left ' + fmtTime(this.time), this.time < 15 ? '#ff9a8a' : '#fff1d6');
-    this.hint(TOUCH ? 'Hold the screen to wade · let go to brace against big waves' : 'Hold → or the mouse to wade · let go to brace when a big wave (!) comes');
+    this.drawHearts(); progressHUD(_t('To Gokul'), clamp(this.px / this.LEN, 0, 1), '#7ac8ff');
+    hudPill(W / 2, 92, _t('🌙 Night left ') + fmtTime(this.time), this.time < 15 ? '#ff9a8a' : '#fff1d6');
+    this.hint(TOUCH ? _t('Hold the screen to wade · let go to brace against big waves') : _t('Hold → or the mouse to wade · let go to brace when a big wave (!) comes'));
     this.drawBanners();
   }
 }
@@ -141,7 +141,7 @@ class Butter extends Base {
     this.ga = new Actor('gopa2', 530, GROUND, { s: .8, pose: 'idle' }); this.gb = new Actor('gopa', 600, GROUND, { s: .8, pose: 'idle', dir: -1 });
     this.monkey = new Actor('vanara', 150, 284, { s: .5, pose: 'sit' }); this.monkey.weapon = null;
     this.gopi = { st: 'away', t: rand(3, 4.5), x: 1320 }; this.gopiA = new Actor('gopi', 1320, 478, { s: 1.3, pose: 'talk', dir: -1 });
-    this.loseMsg = 'Caught by the gopis! Duck down the moment you hear the anklets.'; this.banner('Steal the butter!'); this.bannerY = 150;
+    this.loseMsg = _t('Caught by the gopis! Duck down the moment you hear the anklets.'); this.banner(_t('Steal the butter!')); this.bannerY = 150;
   }
   get target() { return this.pots[this.sel]; }
   hidden() { return this.b < .06 && this.st !== 'moving'; }
@@ -149,7 +149,7 @@ class Butter extends Base {
     this.tickBase(dt); const k = this.k;
     [k, this.ga, this.gb, this.monkey, this.gopiA].forEach(a => a.update(dt));
     if (this.res) return;
-    this.time -= dt; if (this.time <= 0) { this.finish(false, 0, 'The gopis came home! Eat faster when the coast is clear.'); return; }
+    this.time -= dt; if (this.time <= 0) { this.finish(false, 0, _t('The gopis came home! Eat faster when the coast is clear.')); return; }
     // choose a pot
     const left = this.pots.filter(p => !p.done);
     if (IN.down && !pointerOnHUD()) { let best = this.sel, bd = 1e9; this.pots.forEach((p, i) => { if (!p.done && Math.abs(p.x - IN.x) < bd) { bd = Math.abs(p.x - IN.x); best = i; } }); this.sel = best; }
@@ -161,13 +161,13 @@ class Butter extends Base {
     if (Math.abs(this.pos - tp.x) > 4) { if (this.b > 0) this.b = Math.max(0, this.b - dt * 3.2); else if (hold) { this.st = 'moving'; this.pos += Math.sign(tp.x - this.pos) * Math.min(Math.abs(tp.x - this.pos), 430 * dt); } else this.st = 'ground'; }
     else { this.pos = tp.x; if (hold) { this.b = Math.min(1, this.b + dt / (.35 + tier * .2)); this.st = this.b >= 1 ? 'top' : 'climb'; } else { this.b = Math.max(0, this.b - dt * 3.2); this.st = 'ground'; } }
     if (this.st === 'top' && hold) { tp.full = Math.max(0, tp.full - dt * .5); if (Math.random() < dt * 8) burst(tp.x + 10, tp.y - 20, 2, { c: '#fffaf0', g: 500, smin: 20, smax: 90, rmin: 2, rmax: 4 });
-      if (tp.full <= 0) { tp.done = true; sfx.good(); petals(tp.x, tp.y, 16); floatText('Yum!', tp.x, tp.y - 70, '#fff3b0', 28); this.monkey.pose = 'cheer'; setTimeout(() => { this.monkey.pose = 'sit'; }, 1200);
-        if (this.pots.every(p => p.done)) { this.banner('Every pot is empty!'); this.finish(true, this.hearts >= 3 ? 3 : this.hearts >= 2 ? 2 : 1); return; } } }
+      if (tp.full <= 0) { tp.done = true; sfx.good(); petals(tp.x, tp.y, 16); floatText(_t('Yum!'), tp.x, tp.y - 70, '#fff3b0', 28); this.monkey.pose = 'cheer'; setTimeout(() => { this.monkey.pose = 'sit'; }, 1200);
+        if (this.pots.every(p => p.done)) { this.banner(_t('Every pot is empty!')); this.finish(true, this.hearts >= 3 ? 3 : this.hearts >= 2 ? 2 : 1); return; } } }
     // the gopi
     const g = this.gopi; g.t -= dt;
     if (g.st === 'away' && g.t <= 0) { g.st = 'warn'; g.t = 1.05; }
     else if (g.st === 'warn') { if (Math.floor((g.t + dt) * 7) !== Math.floor(g.t * 7)) { tone(2600 + rand(0, 400), .07, 'sine', .035); tone(3400, .05, 'sine', .02, 0, .03); } if (g.t <= 0) { g.st = 'look'; g.t = rand(1.3, 1.9); } }
-    else if (g.st === 'look') { if (!this.hidden() && !this.res) { g.st = 'away'; g.t = rand(2.6, 4); this.b = 0; this.st = 'ground'; tp.full = Math.min(1, tp.full + .25); if (this.hurt(1, tp.x, tp.y)) this.banner('"Kanha! I see you!"', 'red', 1.6); } else if (g.t <= 0) { g.st = 'away'; g.t = rand(2.2, 4.4) - (5 - left.length) * .25; } }
+    else if (g.st === 'look') { if (!this.hidden() && !this.res) { g.st = 'away'; g.t = rand(2.6, 4); this.b = 0; this.st = 'ground'; tp.full = Math.min(1, tp.full + .25); if (this.hurt(1, tp.x, tp.y)) this.banner(_t('"Kanha! I see you!"'), 'red', 1.6); } else if (g.t <= 0) { g.st = 'away'; g.t = rand(2.2, 4.4) - (5 - left.length) * .25; } }
     g.x += ((g.st === 'look' ? 1165 : 1330) - g.x) * (1 - Math.exp(-dt * 10)); this.gopiA.x = g.x;
     // place the boys
     const b = ease.out(this.b), X = this.pos;
@@ -188,15 +188,15 @@ class Butter extends Base {
     this.monkey.draw();
     // gopi at the window (clipped)
     ctx.save(); rr(1100, 160, 130, 190, [65, 65, 0, 0]); ctx.clip(); this.gopiA.draw(); ctx.restore();
-    if (this.gopi.st === 'warn') { ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(1100, 160, 130, 190, [65, 65, 0, 0]); ctx.fill(); T('chhan chhan...', 1165, 130 + Math.sin(this.t * 30) * 2, 20, '#ffe27a', 'center', { w: 800, stroke: '#2a0806', sw: 4 }); T('🔔', 1120 + Math.sin(this.t * 25) * 6, 100, 26, '#fff', 'center', { sh: false }); }
+    if (this.gopi.st === 'warn') { ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(1100, 160, 130, 190, [65, 65, 0, 0]); ctx.fill(); T(_t('chhan chhan...'), 1165, 130 + Math.sin(this.t * 30) * 2, 20, '#ffe27a', 'center', { w: 800, stroke: '#2a0806', sw: 4 }); T('🔔', 1120 + Math.sin(this.t * 25) * 6, 100, 26, '#fff', 'center', { sh: false }); }
     if (this.gopi.st === 'look') { T('👀', 1165, 128, 30, '#fff', 'center', { sh: false }); }
     // the boys, back to front
     [this.ga, this.gb, this.k].sort((a, b) => b.y - a.y).forEach(a => a.draw());
     // grain jar foreground
     ctx.save(); ctx.translate(70, GROUND + 40); ctx.scale(1.5, 1.5); drawPot(0, 0, 1, { full: 0 }); ctx.restore();
-    this.drawHearts(); progressHUD('Butter', this.pots.filter(p => p.done).length / this.pots.length + (1 - tp.full) / this.pots.length * (tp.done ? 0 : 1), '#fff3b0');
+    this.drawHearts(); progressHUD(_t('Butter'), this.pots.filter(p => p.done).length / this.pots.length + (1 - tp.full) / this.pots.length * (tp.done ? 0 : 1), '#fff3b0');
     hudPill(W / 2, 92, '⏳ ' + fmtTime(this.time), this.time < 15 ? '#ff9a8a' : '#fff1d6');
-    this.hint(TOUCH ? 'Touch & hold under a pot to climb and eat · let go to duck!' : 'Hold the mouse on a pot (or ← → + hold Space) · LET GO when the anklets jingle!');
+    this.hint(TOUCH ? _t('Touch & hold under a pot to climb and eat · let go to duck!') : _t('Hold the mouse on a pot (or ← → + hold Space) · LET GO when the anklets jingle!'));
     this.drawBanners();
   }
 }
@@ -206,14 +206,14 @@ ENGINES.butter = ch => new Butter(ch);
    3. CHASE - Yashoda chases Kanha around Gokul. Auto-run:
    jump pots and calves, slide under washing lines.
    ====================================================== */
-const CHASE_PAD = [{ k: 'S', x: 110, y: 630, r: 58, label: 'SLIDE' }, { k: 'J', x: 1170, y: 630, r: 58, label: 'JUMP' }];
+const CHASE_PAD = [{ k: 'S', x: 110, y: 630, r: 58, label: _t('SLIDE') }, { k: 'J', x: 1170, y: 630, r: 58, label: _t('JUMP') }];
 class Chase extends Base {
   constructor(ch) {
     super(ch); this.hearts = this.maxHearts = 3; this.LEN = 10400; this.px = 300; this.y = GROUND; this.vy = 0; this.air = false; this.slide = 0; this.gap = 330; this.hits = 0; this.cam = 0;
     this.me = new Actor('krishna', 0, GROUND, { s: .8, pose: 'run' }); this.me.weapon = null; this.ya = new Actor('yashoda', 0, GROUND, { s: 1.08, pose: 'run' });
     this.obs = []; let x = 1100; while (x < this.LEN - 400) { const k = pick(x < 2400 ? ['pot', 'pot', 'calf'] : ['pot', 'calf', 'line', 'line', 'pot']); this.obs.push({ k, x, hit: false, coat: ri(0, 4) }); x += k === 'line' ? rand(520, 720) : rand(430, 680); }
     this.butter = []; for (let i = 0; i < 18; i++) this.butter.push({ x: 900 + i * 520 + rand(-60, 60), y: rand(430, 520), got: false }); this.got = 0;
-    this.loseMsg = 'Maiya caught you! Jump and slide cleanly to stay ahead.'; this.banner('Run, Kanha, run!');
+    this.loseMsg = _t('Maiya caught you! Jump and slide cleanly to stay ahead.'); this.banner(_t('Run, Kanha, run!'));
   }
   update(dt) {
     this.tickBase(dt); const me = this.me;
@@ -235,14 +235,14 @@ class Chase extends Base {
       if (o.k === 'pot') hit = bottom > GROUND - 52 && Math.abs(o.x - this.px) < 38;
       else if (o.k === 'calf') hit = bottom > GROUND - 62 && Math.abs(o.x - this.px) < 52;
       else if (o.k === 'line') hit = top < GROUND - 92 && Math.abs(o.x - this.px) < 34;
-      if (hit) { o.hit = true; this.hits++; this.gap -= 120; me.flash = .25; hitFX('#ff9a3a', .3); sfx.thud(); floatText(o.k === 'line' ? 'Tangled!' : 'Oops!', 380, this.y - 170, '#ffd0a0', 24); if (o.k === 'pot') burst(o.x - this.cam, GROUND - 20, 14, { c: ['#c8703a', '#fffaf0'], g: 800, up: -300 }); if (this.gap <= 40) { this.hearts = 0; this.finish(false, 0, this.loseMsg); return; } }
+      if (hit) { o.hit = true; this.hits++; this.gap -= 120; me.flash = .25; hitFX('#ff9a3a', .3); sfx.thud(); floatText(o.k === 'line' ? _t('Tangled!') : _t('Oops!'), 380, this.y - 170, '#ffd0a0', 24); if (o.k === 'pot') burst(o.x - this.cam, GROUND - 20, 14, { c: ['#c8703a', '#fffaf0'], g: 800, up: -300 }); if (this.gap <= 40) { this.hearts = 0; this.finish(false, 0, this.loseMsg); return; } }
     }
-    for (const b of this.butter) if (!b.got && Math.abs(b.x - this.px) < 40 && Math.abs(b.y - (this.y - 90)) < 70) { b.got = true; this.got++; sfx.pop(); floatText('+ makhan', 380, b.y - 30, '#fff3b0', 20); }
+    for (const b of this.butter) if (!b.got && Math.abs(b.x - this.px) < 40 && Math.abs(b.y - (this.y - 90)) < 70) { b.got = true; this.got++; sfx.pop(); floatText(_t('+ makhan'), 380, b.y - 30, '#fff3b0', 20); }
     this.gap = Math.min(330, this.gap + dt * 14); this.hearts = this.gap > 230 ? 3 : this.gap > 130 ? 2 : 1;
     this.cam = this.px - 380;
     me.x = 380; me.y = this.y; me.pose = this.air ? 'jump' : this.slide > 0 ? 'slide' : 'run'; me.update(dt);
     this.ya.x = 380 - this.gap; this.ya.y = GROUND; this.ya.pose = 'run'; this.ya.speed = 1.05; this.ya.update(dt);
-    if (this.px >= this.LEN) { this.banner('Maiya is tired...'); this.finish(true, this.hits === 0 ? 3 : this.hits <= 2 ? 2 : 1); }
+    if (this.px >= this.LEN) { this.banner(_t('Maiya is tired...')); this.finish(true, this.hits === 0 ? 3 : this.hits <= 2 ? 2 : 1); }
   }
   draw() {
     drawBG('gokul', this.cam, this.t);
@@ -256,11 +256,11 @@ class Chase extends Base {
     }
     ctx.restore();
     this.ya.draw(); this.me.draw();
-    if (this.gap < 200 && !this.res) T('Maiya is close!', 380 - this.gap, GROUND - 230, 20, '#ffb0a0', 'center', { w: 800, stroke: '#2a0806', sw: 4 });
-    this.drawHearts(); progressHUD('Run around Gokul', clamp(this.px / this.LEN, 0, 1), '#ffb84a');
+    if (this.gap < 200 && !this.res) T(_t('Maiya is close!'), 380 - this.gap, GROUND - 230, 20, '#ffb0a0', 'center', { w: 800, stroke: '#2a0806', sw: 4 });
+    this.drawHearts(); progressHUD(_t('Run around Gokul'), clamp(this.px / this.LEN, 0, 1), '#ffb84a');
     hudPill(W / 2, 92, '🧈 ' + this.got);
     padDraw(CHASE_PAD);
-    this.hint(TOUCH ? 'JUMP over pots & calves · SLIDE under washing lines' : 'SPACE / click to jump · ↓ (or click the ground strip) to slide under washing lines');
+    this.hint(TOUCH ? _t('JUMP over pots & calves · SLIDE under washing lines') : _t('SPACE / click to jump · ↓ (or click the ground strip) to slide under washing lines'));
     this.drawBanners();
   }
 }
@@ -283,7 +283,7 @@ class Mortar extends Base {
     this.pulls = 0; this.mk = 0; this.zone = .16; this.fall = 0; this.celest = 0; this.shake = 0;
     this.me = new Actor('krishna', 180, GROUND, { s: .82, pose: 'idle' }); this.me.weapon = null;
     this.c1 = new Actor('celestial', 940, GROUND, { s: 1.1, pose: 'namaste', dir: -1 }); this.c2 = new Actor('celestial2', 1080, GROUND, { s: 1.1, pose: 'namaste', dir: -1 });
-    this.out = {}; this.loseMsg = 'Maiya came back too soon! Crawl with steady left-right rhythm.'; this.banner('Crawl to the twin trees!');
+    this.out = {}; this.loseMsg = _t('Maiya came back too soon! Crawl with steady left-right rhythm.'); this.banner(_t('Crawl to the twin trees!'));
   }
   update(dt) {
     this.tickBase(dt); this.me.update(dt); this.c1.update(dt); this.c2.update(dt);
@@ -294,18 +294,18 @@ class Mortar extends Base {
       const L = kp('ArrowLeft', 'KeyA') || pad.tapped.has('L') || (!TOUCH && IN.tap && !IN.tap.used && IN.tap.x < W / 2 && !pointerOnHUD() && (IN.tap.used = true));
       const R = kp('ArrowRight', 'KeyD') || pad.tapped.has('R') || (!TOUCH && IN.tap && !IN.tap.used && IN.tap.x >= W / 2 && !pointerOnHUD() && (IN.tap.used = true));
       this.stumble = Math.max(0, this.stumble - dt);
-      if ((L || R) && this.stumble <= 0) { const k = L ? 'L' : 'R'; if (k === this.need) { this.step += 15; this.need = k === 'L' ? 'R' : 'L'; sfx.tick(); } else { this.stumble = .45; sfx.bad(); floatText('Left, right!', this.x, GROUND - 170, '#ffd0a0', 22); } }
+      if ((L || R) && this.stumble <= 0) { const k = L ? 'L' : 'R'; if (k === this.need) { this.step += 15; this.need = k === 'L' ? 'R' : 'L'; sfx.tick(); } else { this.stumble = .45; sfx.bad(); floatText(_t('Left, right!'), this.x, GROUND - 170, '#ffd0a0', 22); } }
       const mv = Math.min(this.step, 160 * dt); this.step -= mv; this.x += mv;
       this.me.pose = mv > 0 ? 'tug' : this.stumble > 0 ? 'hurt' : 'pull'; this.me.speed = mv > 0 ? 1.6 : 1; this.me.x = this.x; this.me.dir = 1;
-      if (this.x >= this.goal) { this.ph = 'pull'; this.banner('Now pull! Click in the gold.', '#ffe27a', 2); }
+      if (this.x >= this.goal) { this.ph = 'pull'; this.banner(_t('Now pull! Click in the gold.'), '#ffe27a', 2); }
     } else if (this.ph === 'pull') {
       this.mk = .5 + .5 * Math.sin(this.t * (2.6 + this.pulls * .45));
       const press = kp('Space', 'Enter', 'ArrowRight', 'KeyD') || pad.tapped.has('R') || pad.tapped.has('L') || (IN.tap && !IN.tap.used && !pointerOnHUD() && (IN.tap.used = true));
-      if (press) { if (Math.abs(this.mk - .5) < this.zone / 2) { this.pulls++; this.shake = .5; sfx.thud(); FX.shake = .25; floatText(['Heave!', 'Pull!', 'Again!', 'Almost!', 'CRACK!'][Math.min(4, this.pulls - 1)], 900, 300, '#fff3b0', 30); this.zone = Math.max(.08, this.zone - .015); if (this.pulls >= 5) { this.ph = 'fall'; sfx.thunder(); } } else { sfx.bad(); floatText('Slipped!', this.x, GROUND - 170, '#ffd0a0', 22); this.me.flash = .2; } }
+      if (press) { if (Math.abs(this.mk - .5) < this.zone / 2) { this.pulls++; this.shake = .5; sfx.thud(); FX.shake = .25; floatText([_t('Heave!'), _t('Pull!'), _t('Again!'), _t('Almost!'), _t('CRACK!')][Math.min(4, this.pulls - 1)], 900, 300, '#fff3b0', 30); this.zone = Math.max(.08, this.zone - .015); if (this.pulls >= 5) { this.ph = 'fall'; sfx.thunder(); } } else { sfx.bad(); floatText(_t('Slipped!'), this.x, GROUND - 170, '#ffd0a0', 22); this.me.flash = .2; } }
       this.me.pose = 'pull'; this.me.strain = .6;
     } else if (this.ph === 'fall') {
       this.fall = Math.min(1, this.fall + dt * .8); if (this.fall >= 1 && !this.celest) { this.celest = .001; FX.shake = .6; burst(930, GROUND - 20, 40, { k: 'puff', c: ['#c8a878', '#e8d8b8'], smin: 60, smax: 300 }); }
-      if (this.celest) { this.celest = Math.min(1, this.celest + dt * .7); if (this.celest >= 1) { this.ph = 'done'; this.banner('Nalakuvara and Manigriva are free!'); petals(930, 300, 60); this.finish(true, this.time >= 18 ? 3 : this.time >= 8 ? 2 : 1); } }
+      if (this.celest) { this.celest = Math.min(1, this.celest + dt * .7); if (this.celest >= 1) { this.ph = 'done'; this.banner(_t('Nalakuvara and Manigriva are free!')); petals(930, 300, 60); this.finish(true, this.time >= 18 ? 3 : this.time >= 8 ? 2 : 1); } }
     }
     this.shake = Math.max(0, this.shake - dt);
   }
@@ -321,11 +321,11 @@ class Mortar extends Base {
     ctx.strokeStyle = '#e8d8a8'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(wx, wy); const re_ = mx + (mx > wx ? -28 : 30); ctx.quadraticCurveTo((wx + re_) / 2, Math.max(wy, my - 30) + 26, re_, my - 34); ctx.stroke();
     drawMortar(mx, my, .85, { rot: -1.45 });
     if (this.ph === 'crawl') { const nk = TOUCH ? (this.need === 'L' ? '◀' : '▶') : this.need === 'L' ? '◀  A / ←' : 'D / →  ▶'; T(this.stumble > 0 ? '…' : nk, this.x, GROUND - 190, 24, '#fff3b0', 'center', { w: 800, stroke: '#2a0806', sw: 5 }); }
-    if (this.ph === 'pull') { const bx = W / 2 - 200, by = 150; glass(bx - 20, by - 26, 440, 70, { r: 20, noShadow: true }); rr(bx, by, 400, 20, 10); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fill(); rr(bx + 400 * (.5 - this.zone / 2), by, 400 * this.zone, 20, 6); ctx.fillStyle = '#f7c948'; ctx.fill(); ctx.fillStyle = '#fff'; rr(bx + 400 * this.mk - 4, by - 8, 8, 36, 3); ctx.fill(); T('Pulls ' + this.pulls + ' / 5', W / 2, by + 34, 15, '#ffe9b8', 'center', { w: 800, sh: false }); }
-    this.drawHearts(); progressHUD(this.ph === 'crawl' ? 'Crawl to the trees' : 'Uproot the trees', this.ph === 'crawl' ? clamp((this.x - 180) / (this.goal - 180), 0, 1) : this.pulls / 5, '#a8e07a');
+    if (this.ph === 'pull') { const bx = W / 2 - 200, by = 150; glass(bx - 20, by - 26, 440, 70, { r: 20, noShadow: true }); rr(bx, by, 400, 20, 10); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fill(); rr(bx + 400 * (.5 - this.zone / 2), by, 400 * this.zone, 20, 6); ctx.fillStyle = '#f7c948'; ctx.fill(); ctx.fillStyle = '#fff'; rr(bx + 400 * this.mk - 4, by - 8, 8, 36, 3); ctx.fill(); T(_t('Pulls ') + this.pulls + ' / 5', W / 2, by + 34, 15, '#ffe9b8', 'center', { w: 800, sh: false }); }
+    this.drawHearts(); progressHUD(this.ph === 'crawl' ? _t('Crawl to the trees') : _t('Uproot the trees'), this.ph === 'crawl' ? clamp((this.x - 180) / (this.goal - 180), 0, 1) : this.pulls / 5, '#a8e07a');
     hudPill(W / 2, 92, '⏳ ' + fmtTime(this.time), this.time < 12 ? '#ff9a8a' : '#fff1d6');
     padDraw(MORTAR_PAD);
-    this.hint(TOUCH ? 'Tap ◀ and ▶ in turn to crawl · tap when the marker is in the gold' : 'Press ← and → in turn (or click left/right halves) · then click in the gold');
+    this.hint(TOUCH ? _t('Tap ◀ and ▶ in turn to crawl · tap when the marker is in the gold') : _t('Press ← and → in turn (or click left/right halves) · then click in the gold'));
     this.drawBanners();
   }
 }
@@ -343,7 +343,7 @@ class Herd extends Base {
     this.me = new Actor('krishna', 420, 560, { s: .8, pose: 'flute' });
     const spots = [[560, 430], [720, 470], [880, 420], [1040, 480], [1180, 440], [640, 600], [820, 660], [1000, 620], [1160, 600], [900, 540], [760, 560], [1100, 690]];
     this.cows = spots.map(([x, y], i) => ({ x, y, coat: i % 5, calf: i % 4 === 3, st: 'graze', tx: x, ty: y, wt: rand(1, 4), ph: rand(0, 9), dir: Math.random() < .5 ? -1 : 1, walk: 0, slot: i }));
-    this.loseMsg = 'The sun set before the herd was home. Walk slowly so the cows can keep up!'; this.banner('Bring the cows home');
+    this.loseMsg = _t('The sun set before the herd was home. Walk slowly so the cows can keep up!'); this.banner(_t('Bring the cows home'));
   }
   update(dt) {
     this.tickBase(dt); const me = this.me;
@@ -365,17 +365,17 @@ class Herd extends Base {
     const R = 180, followers = this.cows.filter(c => c.st === 'follow');
     for (const c of this.cows) {
       const d = Math.hypot(c.x - this.kx, c.y - this.ky);
-      if (c.st === 'graze') { if (d < R) { c.st = 'follow'; sfx.pop(); floatText('Moo!', c.x, c.y - 90 * depth(c.y), '#fff', 18); } else { c.wt -= dt; if (c.wt <= 0) { c.wt = rand(2, 5); c.tx = clamp(c.x + rand(-120, 120), 300, W - 60); c.ty = clamp(c.y + rand(-60, 60), 410, 690); } } }
+      if (c.st === 'graze') { if (d < R) { c.st = 'follow'; sfx.pop(); floatText(_t('Moo!'), c.x, c.y - 90 * depth(c.y), '#fff', 18); } else { c.wt -= dt; if (c.wt <= 0) { c.wt = rand(2, 5); c.tx = clamp(c.x + rand(-120, 120), 300, W - 60); c.ty = clamp(c.y + rand(-60, 60), 410, 690); } } }
       else if (c.st === 'follow') { if (d > R * 1.75) { c.st = 'graze'; c.wt = rand(1, 3); floatText('?', c.x, c.y - 90 * depth(c.y), '#ffd0a0', 22); continue; } const k = followers.indexOf(c), row = Math.floor(k / 3), col = k % 3; c.tx = this.kx - this.dir * (85 + row * 58); c.ty = clamp(this.ky + (col - 1) * 46 + (row % 2) * 12, 410, 700); }
       else if (c.st === 'pen') { c.wt -= dt; if (c.wt <= 0) { c.wt = rand(2, 5); c.tx = rand(PEN.x0 + 40, PEN.x1 - 40); c.ty = rand(PEN.y0 + 30, PEN.y1 - 20); } }
       const dx = c.tx - c.x, dy = c.ty - c.y, dd = Math.hypot(dx, dy), cs = c.st === 'follow' ? 175 : c.st === 'pen' ? 50 : 35;
       if (dd > 6) { c.x += dx / dd * Math.min(dd, cs * dt); c.y += dy / dd * Math.min(dd, cs * dt); c.walk = 1; if (Math.abs(dx) > 4) c.dir = Math.sign(dx); } else c.walk = 0;
-      if (c.st !== 'pen' && c.x > PEN.x0 && c.x < PEN.x1 - 20 && c.y > PEN.y0 && c.y < PEN.y1) { c.st = 'pen'; c.wt = 0; sfx.chime(); floatText('Home!', c.x, c.y - 90, '#fff3b0', 22); }
+      if (c.st !== 'pen' && c.x > PEN.x0 && c.x < PEN.x1 - 20 && c.y > PEN.y0 && c.y < PEN.y1) { c.st = 'pen'; c.wt = 0; sfx.chime(); floatText(_t('Home!'), c.x, c.y - 90, '#fff3b0', 22); }
       if (c.st === 'pen') { c.x = clamp(c.x, PEN.x0 + 30, PEN.x1 - 30); c.y = clamp(c.y, PEN.y0 + 20, PEN.y1 - 10); }
     }
     // keep cows from stacking on one another
     for (let i = 0; i < this.cows.length; i++) for (let j = i + 1; j < this.cows.length; j++) { const a = this.cows[i], b = this.cows[j], dx = b.x - a.x, dy = (b.y - a.y) * 2, d = Math.hypot(dx, dy); if (d < 70 && d > .01) { const p = (70 - d) * .5 * dt * 6, ux = dx / d, uy = dy / d / 2; a.x -= ux * p; a.y -= uy * p; b.x += ux * p; b.y += uy * p; } }
-    if (penned === this.cows.length) { this.banner('All the cows are home!'); this.finish(true, this.time >= 38 ? 3 : this.time >= 18 ? 2 : 1); }
+    if (penned === this.cows.length) { this.banner(_t('All the cows are home!')); this.finish(true, this.time >= 38 ? 3 : this.time >= 18 ? 2 : 1); }
   }
   draw() {
     drawBG('vrindavan', 0, this.t);
@@ -383,7 +383,7 @@ class Herd extends Base {
     // pen
     fence(PEN.x0, PEN.y0, PEN.x1, PEN.y0); fence(PEN.x0, PEN.y0, PEN.x0, PEN.y1);
     ctx.fillStyle = 'rgba(200,160,90,.35)'; ctx.fillRect(PEN.x0, PEN.y0, PEN.x1 - PEN.x0, PEN.y1 - PEN.y0);
-    T('Gaushala', (PEN.x0 + PEN.x1) / 2, PEN.y0 - 58, 20, '#fff3b0', 'center', { w: 800, stroke: '#2a1406', sw: 4 });
+    T(_t('Gaushala'), (PEN.x0 + PEN.x1) / 2, PEN.y0 - 58, 20, '#fff3b0', 'center', { w: 800, stroke: '#2a1406', sw: 4 });
     const ents = this.cows.map(c => ({ y: c.y, d: () => { if (c.st === 'follow') { ctx.save(); ctx.globalAlpha = .35; circ(c.x, c.y - 4, 10 * depth(c.y)); ctx.fillStyle = '#fff3b0'; ctx.fill(); ctx.restore(); } drawCow(c.x, c.y, (c.calf ? .55 : .8) * depth(c.y), this.t + c.ph, { dir: c.dir, walk: c.walk, coat: c.coat, calf: c.calf, graze: c.st === 'graze' && !c.walk ? .8 : 0, ph: c.ph }); } }));
     ents.push({ y: this.ky, d: () => { ctx.save(); ctx.globalAlpha = .18; ell(this.kx, this.ky, 210, 70); ctx.fillStyle = '#fff3b0'; ctx.fill(); ctx.restore(); this.me.draw(); } });
     ents.sort((a, b) => a.y - b.y).forEach(e => e.d());
@@ -391,9 +391,9 @@ class Herd extends Base {
     function fence(x0, y0, x1, y1) { ctx.save(); ctx.strokeStyle = '#6a4424'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x0, y0 - 26); ctx.lineTo(x1, y1 - 26); ctx.stroke(); for (let k = 0; k <= 6; k++) { const x = lerp(x0, x1, k / 6), y = lerp(y0, y1, k / 6); ctx.beginPath(); ctx.moveTo(x, y + 4); ctx.lineTo(x, y - 40); ctx.stroke(); } ctx.restore(); }
     if (dusk > 0) { ctx.save(); ctx.fillStyle = `rgba(90,30,60,${dusk * .45})`; ctx.fillRect(0, 0, W, H); ctx.restore(); }
     const penned = this.cows.filter(c => c.st === 'pen').length;
-    this.drawHearts(); progressHUD('Cows home ' + penned + ' / ' + this.cows.length, penned / this.cows.length, '#ffd27a');
-    hudPill(W / 2, 92, '🌇 Sunset in ' + fmtTime(this.time), this.time < 20 ? '#ff9a8a' : '#fff1d6');
-    this.hint(TOUCH ? 'Drag to walk · cows inside the glow follow your flute' : 'Move the mouse or use the arrow keys · cows inside the glow follow your flute');
+    this.drawHearts(); progressHUD(_t('Cows home ') + penned + ' / ' + this.cows.length, penned / this.cows.length, '#ffd27a');
+    hudPill(W / 2, 92, _t('🌇 Sunset in ') + fmtTime(this.time), this.time < 20 ? '#ff9a8a' : '#fff1d6');
+    this.hint(TOUCH ? _t('Drag to walk · cows inside the glow follow your flute') : _t('Move the mouse or use the arrow keys · cows inside the glow follow your flute'));
     this.drawBanners();
   }
 }

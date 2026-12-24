@@ -22,8 +22,9 @@ addEventListener('resize', resize); resize();
 const FH = '"Yatra One","Baloo 2",Georgia,serif';
 const FB = '"Baloo 2","Segoe UI",Arial,sans-serif';
 if (document.fonts) {
-  ['500', '700', '800'].forEach(w => document.fonts.load(`${w} 20px "Baloo 2"`).then(() => CACHE.clear()).catch(() => { }));
-  document.fonts.load('400 20px "Yatra One"').then(() => CACHE.clear()).catch(() => { });
+  const SAMPLE = LANG === 'hi' ? 'Aअ' : 'A';   // the sample text decides which font subset loads (Latin / Devanagari)
+  ['500', '600', '700', '800'].forEach(w => document.fonts.load(`${w} 20px "Baloo 2"`, SAMPLE).then(() => CACHE.clear()).catch(() => { }));
+  document.fonts.load('400 20px "Yatra One"', SAMPLE).then(() => CACHE.clear()).catch(() => { });
 }
 
 const C = { gold: '#f7c948', gold2: '#b8860b', pink: '#ff7aa8', teal: '#3fd6c8', red: '#ff4a3d', green: '#6fd66a', purple: '#9a5fe0', ink: '#1a0806', dim: '#e8d2a8', blue: '#6b9cff', saffron: '#ff8a1f', maroon: '#6b1020', cream: '#fff1d6' };
@@ -114,7 +115,7 @@ addEventListener('pointercancel', () => { IN.down = false; });
 addEventListener('keydown', e => {
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
   unlockAudio(); if (!e.repeat) IN.pressed.add(e.code); IN.keys[e.code] = true;
-  if (e.code === 'KeyM' && !e.repeat) { AU.muted = !AU.muted; toast(AU.muted ? 'Sound OFF (M)' : 'Sound ON (M)'); if (AU.muted && window.speechSynthesis) speechSynthesis.cancel(); }
+  if (e.code === 'KeyM' && !e.repeat) { AU.muted = !AU.muted; toast(AU.muted ? _t('Sound OFF (M)') : _t('Sound ON (M)')); if (AU.muted && window.speechSynthesis) speechSynthesis.cancel(); }
 });
 addEventListener('keyup', e => { IN.keys[e.code] = false; });
 addEventListener('blur', () => { IN.keys = {}; IN.down = false; });
@@ -285,10 +286,10 @@ function musicTick() {
 
 /* ---------- narration voice (browser speech, optional) ---------- */
 const VOICE = { on: true, v: null };
-function pickVoice() { if (!window.speechSynthesis) return; const vs = speechSynthesis.getVoices(); VOICE.v = vs.find(v => /en-IN/i.test(v.lang)) || vs.find(v => /India|Ravi|Heera|Prabhat|Neerja/i.test(v.name)) || vs.find(v => /^en/i.test(v.lang)) || null; }
+function pickVoice() { if (!window.speechSynthesis) return; const vs = speechSynthesis.getVoices(); if (LANG === 'hi') { VOICE.v = vs.find(v => /^hi/i.test(v.lang)) || null; return; } VOICE.v = vs.find(v => /en-IN/i.test(v.lang)) || vs.find(v => /India|Ravi|Heera|Prabhat|Neerja/i.test(v.name)) || vs.find(v => /^en/i.test(v.lang)) || null; }
 if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 function speak(text) {
   if (!VOICE.on || AU.muted || !window.speechSynthesis) return;
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); if (VOICE.v) u.voice = VOICE.v; u.rate = .98; u.pitch = .95; u.volume = .9; speechSynthesis.speak(u); } catch (e) { }
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); if (LANG === 'hi') u.lang = 'hi-IN'; if (VOICE.v) u.voice = VOICE.v; u.rate = .98; u.pitch = .95; u.volume = .9; speechSynthesis.speak(u); } catch (e) { }
 }
 function hush() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { } }

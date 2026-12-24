@@ -14,7 +14,7 @@ class Base {
     if (this.inv > 0 || this.res) return false;
     this.hearts = Math.max(0, this.hearts - n); this.inv = 1.1; hitFX('#ff3d3d', .4); sfx.hit();
     if (x != null) burst(x, y, 14, { k: 'star', c: ['#ff6a3a', '#ffd23f'], add: true, smin: 80, smax: 260, lmin: .3, lmax: .6 });
-    if (this.hearts <= 0) this.finish(false, 0, this.loseMsg || 'Your strength is spent. Rise and try again!');
+    if (this.hearts <= 0) this.finish(false, 0, this.loseMsg || _t('Your strength is spent. Rise and try again!'));
     return true;
   }
   banner(text, col = '#ffe27a', dur = 2.2) { this.banners.push({ text, col, t: 0, dur }); }
@@ -125,13 +125,13 @@ class Archery extends Base {
     super(ch); const c = ch.cfg; this.mode = c.mode; this.bgName = ch.bg;
     this.me = new Actor(ch.hero, 175, GROUND, { s: 1.15, pose: 'bow' }); this.me.aim = .25; this.me.weapon = 'bow'; this.out = {};
     this.arrows = []; this.proj = []; this.cool = 0; this.wasHold = false; this.shots = 0; this.hits = 0; this.charge = 0;
-    this.loseMsg = 'You have fallen. Steady your breath and try again.';
+    this.loseMsg = _t('You have fallen. Steady your breath and try again.');
     const m = this.mode;
-    if (m === 'tataka') { this.boss = new Actor('tataka', 1060, GROUND, { dir: -1, pose: 'walk' }); this.bhp = 8; this.throwT = 2.2; this.bossOut = {}; this.banner('Defeat Tataka!'); }
-    if (m === 'yagna') { this.purity = 100; this.kills = 0; this.dem = []; this.spawnT = .5; this.bossStage = 0; this.ally = new Actor('rama', 1150, GROUND, { s: 1.1, dir: -1, pose: 'bow' }); this.ally.aim = .7; this.ally.weapon = 'bow'; this.allyT = 6; this.sage = new Actor('vishwamitra', 690, GROUND - 4, { s: 1, dir: -1, pose: 'sit' }); this.banner('Protect the sacred fire!'); }
-    if (m === 'deer') { this.arrowsLeft = 12; this.deer = { x: 900, y: 610, vis: 0, st: 'wait', tm: .8, dir: -1, s: .9, hop: 0 }; this.reveal = null; this.banner('Catch the golden deer!'); }
-    if (m === 'ravana') { this.rv = new Actor('ravana', 1000, 520, { dir: -1, pose: 'bow' }); this.rv.weapon = 'bow'; this.rv.aim = .2; this.rvOut = {}; this.gone = new Array(10).fill(0); this.regrow = new Array(10).fill(0); this.cuts = 0; this.phase = 1; this.atkT = 2.4; this.cx = 1000; this.fall = 0; this.banner('Cut down Ravana\'s heads!'); }
-    if (m === 'indrajit') { this.ij = new Actor('indrajit', 900, 300, { dir: -1, pose: 'bow', s: .9 }); this.ij.weapon = 'bow'; this.ijOut = {}; this.ijHP = 6; this.spot = 0; this.st = 'hidden'; this.stT = 1; this.vis = 0; this.fired = false; this.clouds = [[780, 230], [960, 170], [1130, 260], [870, 390], [1090, 420]]; this.banner('Find Indrajit in the clouds!'); }
+    if (m === 'tataka') { this.boss = new Actor('tataka', 1060, GROUND, { dir: -1, pose: 'walk' }); this.bhp = 8; this.throwT = 2.2; this.bossOut = {}; this.banner(_t('Defeat Tataka!')); }
+    if (m === 'yagna') { this.purity = 100; this.kills = 0; this.dem = []; this.spawnT = .5; this.bossStage = 0; this.ally = new Actor('rama', 1150, GROUND, { s: 1.1, dir: -1, pose: 'bow' }); this.ally.aim = .7; this.ally.weapon = 'bow'; this.allyT = 6; this.sage = new Actor('vishwamitra', 690, GROUND - 4, { s: 1, dir: -1, pose: 'sit' }); this.banner(_t('Protect the sacred fire!')); }
+    if (m === 'deer') { this.arrowsLeft = 12; this.deer = { x: 900, y: 610, vis: 0, st: 'wait', tm: .8, dir: -1, s: .9, hop: 0 }; this.reveal = null; this.banner(_t('Catch the golden deer!')); }
+    if (m === 'ravana') { this.rv = new Actor('ravana', 1000, 520, { dir: -1, pose: 'bow' }); this.rv.weapon = 'bow'; this.rv.aim = .2; this.rvOut = {}; this.gone = new Array(10).fill(0); this.regrow = new Array(10).fill(0); this.cuts = 0; this.phase = 1; this.atkT = 2.4; this.cx = 1000; this.fall = 0; this.banner(_t('Cut down Ravana\'s heads!')); }
+    if (m === 'indrajit') { this.ij = new Actor('indrajit', 900, 300, { dir: -1, pose: 'bow', s: .9 }); this.ij.weapon = 'bow'; this.ijOut = {}; this.ijHP = 6; this.spot = 0; this.st = 'hidden'; this.stT = 1; this.vis = 0; this.fired = false; this.clouds = [[780, 230], [960, 170], [1130, 260], [870, 390], [1090, 420]]; this.banner(_t('Find Indrajit in the clouds!')); }
   }
   pivot() { return [this.me.x + 8 * 1.15, this.me.y - 150 * 1.15]; }
   shoot(speed, glow) {
@@ -168,7 +168,7 @@ class Archery extends Base {
     const pc = [this.me.x + 10, this.me.y - 110];
     this.arrows.forEach(a => a.update(dt)); this.proj.forEach(p => p.update(dt, pc[0], pc[1]));
     // arrows shoot down projectiles
-    for (const a of this.arrows) { if (a.stuck || !a.alive || a.ally) continue; const [tx, ty] = a.tip(); for (const p of this.proj) if (p.alive && dist(tx, ty, p.x, p.y) < p.r + 10) { p.alive = false; if (!a.glow) a.alive = false; if (p.kind === 'rock') boulderBreak(p.x, p.y); else { sparks(p.x, p.y, 14, p.kind === 'serpent' ? ['#a8ffb8', '#3ad86a'] : undefined); sfx.pop(); } floatText('Blocked!', p.x, p.y - 20, '#bff0ff', 20); } }
+    for (const a of this.arrows) { if (a.stuck || !a.alive || a.ally) continue; const [tx, ty] = a.tip(); for (const p of this.proj) if (p.alive && dist(tx, ty, p.x, p.y) < p.r + 10) { p.alive = false; if (!a.glow) a.alive = false; if (p.kind === 'rock') boulderBreak(p.x, p.y); else { sparks(p.x, p.y, 14, p.kind === 'serpent' ? ['#a8ffb8', '#3ad86a'] : undefined); sfx.pop(); } floatText(_t('Blocked!'), p.x, p.y - 20, '#bff0ff', 20); } }
     // projectiles hit hero
     for (const p of this.proj) if (p.alive && p.kind !== 'filth' && dist(p.x, p.y, pc[0], pc[1]) < p.r + 42) { p.alive = false; if (p.kind === 'rock') boulderBreak(p.x, p.y); this.hurt(1, p.x, p.y); this.me.flash = .25; }
     this['u_' + this.mode](dt);
@@ -196,7 +196,7 @@ class Archery extends Base {
     if (bo.chest) {
       const head = bo.head(2, -24);
       const a = this.arrowHits((x, y) => dist(x, y, head[0], head[1]) < 34 ? 'head' : (dist(x, y, bo.chest[0], bo.chest[1]) < 62 || (Math.abs(x - b.x) < 55 && y > b.y - 250 && y < b.y - 20)) ? 'body' : null);
-      if (a) { const d = a === 'head' ? 2 : 1; this.bhp -= d; b.flash = .3; b.pose = 'hurt'; this.hurtT = .45; this.throwT = Math.max(this.throwT, .8); sfx.hit(); FX.shake = .25; floatText(a === 'head' ? 'Critical!' : 'Hit!', b.x, b.y - 330, '#ffe27a', 28); if (this.bhp <= 0) { sfx.roar(); this.banner('Tataka is defeated!'); } }
+      if (a) { const d = a === 'head' ? 2 : 1; this.bhp -= d; b.flash = .3; b.pose = 'hurt'; this.hurtT = .45; this.throwT = Math.max(this.throwT, .8); sfx.hit(); FX.shake = .25; floatText(a === 'head' ? _t('Critical!') : _t('Hit!'), b.x, b.y - 330, '#ffe27a', 28); if (this.bhp <= 0) { sfx.roar(); this.banner(_t('Tataka is defeated!')); } }
     }
   }
   /* ----- Yagna ----- */
@@ -207,8 +207,8 @@ class Archery extends Base {
   }
   u_yagna(dt) {
     this.sage.update(dt); this.ally.update(dt);
-    if (this.kills >= 5 && this.bossStage === 0) { this.bossStage = 1; this.spawnDemon(1); this.banner('Maricha attacks!', 'red'); sfx.roar(); }
-    if (this.kills >= 11 && this.bossStage === 2) { this.bossStage = 3; this.spawnDemon(2); this.banner('Subahu attacks!', 'red'); sfx.roar(); }
+    if (this.kills >= 5 && this.bossStage === 0) { this.bossStage = 1; this.spawnDemon(1); this.banner(_t('Maricha attacks!'), 'red'); sfx.roar(); }
+    if (this.kills >= 11 && this.bossStage === 2) { this.bossStage = 3; this.spawnDemon(2); this.banner(_t('Subahu attacks!'), 'red'); sfx.roar(); }
     this.spawnT -= dt; const cap = 2 + Math.min(3, Math.floor(this.kills / 4));
     if (this.spawnT <= 0 && this.dem.filter(d => !d.dead).length < cap && this.kills < 16) { this.spawnDemon(0); this.spawnT = rand(.9, 1.8); }
     for (const d of this.dem) {
@@ -222,7 +222,7 @@ class Archery extends Base {
       if (!d.boss && (a.x < -140 || a.x > W + 140)) d.gone = true;
     }
     // filth landing on fire
-    for (const p of this.proj) if (p.alive && p.kind === 'filth' && p.y > 600) { p.alive = false; if (Math.abs(p.x - 560) < 95) { this.purity = Math.max(0, this.purity - 16); burst(560, 600, 14, { k: 'puff', c: ['#3a3a2a', '#5a4a3a'], up: -120, smin: 30, smax: 120, rmin: 8, rmax: 16, lmin: .6, lmax: 1.2 }); sfx.bad(); floatText('Defiled!', 560, 520, '#ff8a7a', 24); if (this.purity <= 0) this.finish(false, 0, 'The sacred fire is defiled. Guard it more closely!'); } else burst(p.x, 615, 6, { k: 'puff', c: ['#4a3a2a'], smin: 20, smax: 80, rmin: 4, rmax: 8 }); }
+    for (const p of this.proj) if (p.alive && p.kind === 'filth' && p.y > 600) { p.alive = false; if (Math.abs(p.x - 560) < 95) { this.purity = Math.max(0, this.purity - 16); burst(560, 600, 14, { k: 'puff', c: ['#3a3a2a', '#5a4a3a'], up: -120, smin: 30, smax: 120, rmin: 8, rmax: 16, lmin: .6, lmax: 1.2 }); sfx.bad(); floatText(_t('Defiled!'), 560, 520, '#ff8a7a', 24); if (this.purity <= 0) this.finish(false, 0, _t('The sacred fire is defiled. Guard it more closely!')); } else burst(p.x, 615, 6, { k: 'puff', c: ['#4a3a2a'], smin: 20, smax: 80, rmin: 4, rmax: 8 }); }
     // arrows vs demons
     for (const d of this.dem) {
       if (d.dead || !d.out.chest) continue; const o = d.out, hd = o.head(2, -24), rr_ = (d.boss ? 50 : 36);
@@ -230,8 +230,8 @@ class Archery extends Base {
       if (a) {
         d.hp--; d.a.flash = .3; sfx.hit(); sparks(o.chest[0], o.chest[1], 10);
         if (d.hp <= 0) {
-          d.dead = true; this.kills++; d.a.pose = 'hurt'; floatText(d.boss ? (d.boss === 1 ? 'Maricha hurled away!' : 'Subahu falls!') : '+1', o.chest[0], o.chest[1] - 40, '#ffe27a', d.boss ? 28 : 24);
-          if (d.boss === 1) { d.fling = 1; d.fvx = 1100; d.fvy = -500; this.bossStage = 2; this.banner('Maricha is flung into the ocean!'); }
+          d.dead = true; this.kills++; d.a.pose = 'hurt'; floatText(d.boss ? (d.boss === 1 ? _t('Maricha hurled away!') : _t('Subahu falls!')) : '+1', o.chest[0], o.chest[1] - 40, '#ffe27a', d.boss ? 28 : 24);
+          if (d.boss === 1) { d.fling = 1; d.fvx = 1100; d.fvy = -500; this.bossStage = 2; this.banner(_t('Maricha is flung into the ocean!')); }
           if (d.boss === 2) { this.bossStage = 4; burst(o.chest[0], o.chest[1], 30, { k: 'ember', c: ['#ff6a1a', '#ffd23f'], add: true, smin: 100, smax: 400 }); sfx.fire(); }
         }
       }
@@ -240,7 +240,7 @@ class Archery extends Base {
     this.allyT -= dt; const tgt = this.dem.find(d => !d.dead && !d.boss && d.out.chest && d.a.x > 300 && d.a.x < 1050);
     if (this.allyT <= 0 && tgt) { this.allyT = rand(5, 7); this.ally.drawAmt = 1; const ax = this.ally.x - 30, ay = this.ally.y - 175, tx = tgt.out.chest[0] + tgt.vx * .25, ty = tgt.out.chest[1], d = dist(ax, ay, tx, ty); this.arrows.push(new Arrow(ax, ay, (tx - ax) / d * 1400, (ty - ay) / d * 1400, { g: 0, ally: 1 })); this.ally.aim = Math.atan2(-(ty - ay), ax - tx); sfx.twang(); tgt.allyMark = d / 1400; }
     else this.ally.drawAmt = Math.max(0, this.ally.drawAmt - dt * 3);
-    for (const d of this.dem) if (d.allyMark != null && !d.dead) { d.allyMark -= dt; if (d.allyMark <= 0) { d.allyMark = null; d.dead = true; this.kills++; d.a.pose = 'hurt'; sfx.hit(); floatText('Rama!', d.a.x, d.a.y - 60, '#bfe0ff', 22); this.arrows.filter(a => a.ally).forEach(a => a.alive = false); } }
+    for (const d of this.dem) if (d.allyMark != null && !d.dead) { d.allyMark -= dt; if (d.allyMark <= 0) { d.allyMark = null; d.dead = true; this.kills++; d.a.pose = 'hurt'; sfx.hit(); floatText(_t('Rama!'), d.a.x, d.a.y - 60, '#bfe0ff', 22); this.arrows.filter(a => a.ally).forEach(a => a.alive = false); } }
     this.dem = this.dem.filter(d => !d.gone && d.a.alpha > 0);
     if (this.bossStage >= 4 && this.kills >= 16 && !this.dem.some(d => !d.dead)) this.finish(true, this.purity > 70 ? 3 : this.purity > 40 ? 2 : 1);
     if (this.bossStage >= 4 && this.kills < 16 && this.dem.filter(d => !d.dead).length === 0 && this.spawnT > 1) this.spawnT = .3;
@@ -253,10 +253,10 @@ class Archery extends Base {
       d.x += d.dir * 150 * dt; if (d.x < 520 || d.x > 1210) d.dir = -d.dir; d.hop += dt * 7;
       d.vis = clamp(Math.min((d.dur - d.tm) * 4, d.tm * 4), 0, 1);
       if (d.tm <= 0) { d.st = 'wait'; d.tm = rand(.5, 1); d.vis = 0; sparks(d.x, d.y - 60, 8, ['#fff3b0', '#ffd23f']); }
-      if (d.vis > .35) { const hy = d.y - 58 * d.s - Math.abs(Math.sin(d.hop)) * 16; const a = this.arrowHits((x, y) => ((x - d.x) / (55 * d.s)) ** 2 + ((y - hy) / (34 * d.s)) ** 2 < 1 || dist(x, y, d.x + d.dir * 50 * d.s, hy - 46 * d.s) < 22); if (a) { this.hits++; sfx.good(); sparks(d.x, hy, 34); burst(d.x, hy, 18, { k: 'star', c: ['#fff3b0', '#ffd23f'], add: true, smin: 80, smax: 300 }); floatText(this.hits + ' / 3', d.x, hy - 70, '#ffe27a', 30); d.st = 'wait'; d.vis = 0; d.tm = 1; if (this.hits >= 3) { this.reveal = { x: d.x, y: d.y, t: 0, a: new Actor('rakshasa', d.x, d.y, { dir: d.dir, pose: 'hurt' }) }; this.banner('The deer was Maricha in disguise!'); this.finish(true, this.arrowsLeft >= 6 ? 3 : this.arrowsLeft >= 3 ? 2 : 1); } } }
+      if (d.vis > .35) { const hy = d.y - 58 * d.s - Math.abs(Math.sin(d.hop)) * 16; const a = this.arrowHits((x, y) => ((x - d.x) / (55 * d.s)) ** 2 + ((y - hy) / (34 * d.s)) ** 2 < 1 || dist(x, y, d.x + d.dir * 50 * d.s, hy - 46 * d.s) < 22); if (a) { this.hits++; sfx.good(); sparks(d.x, hy, 34); burst(d.x, hy, 18, { k: 'star', c: ['#fff3b0', '#ffd23f'], add: true, smin: 80, smax: 300 }); floatText(this.hits + ' / 3', d.x, hy - 70, '#ffe27a', 30); d.st = 'wait'; d.vis = 0; d.tm = 1; if (this.hits >= 3) { this.reveal = { x: d.x, y: d.y, t: 0, a: new Actor('rakshasa', d.x, d.y, { dir: d.dir, pose: 'hurt' }) }; this.banner(_t('The deer was Maricha in disguise!')); this.finish(true, this.arrowsLeft >= 6 ? 3 : this.arrowsLeft >= 3 ? 2 : 1); } } }
     }
     if (this.reveal) { this.reveal.t += dt; this.reveal.a.update(dt); this.reveal.a.alpha = clamp(Math.min(this.reveal.t * 2, 2.5 - this.reveal.t), 0, 1); }
-    if (this.arrowsLeft <= 0 && !this.arrows.some(a => !a.stuck) && this.hits < 3) this.finish(false, 0, 'Out of arrows! The magical deer escaped. Try again.');
+    if (this.arrowsLeft <= 0 && !this.arrows.some(a => !a.stuck) && this.hits < 3) this.finish(false, 0, _t('Out of arrows! The magical deer escaped. Try again.'));
   }
   /* ----- Ravana ----- */
   u_ravana(dt) {
@@ -284,12 +284,12 @@ class Archery extends Base {
       return null;
     });
     if (!a) return;
-    if (a === 'heart') { this.fall = .001; this.proj = []; FX.flash = .6; FX.fcol = '#ffffff'; sfx.thunder(); hitFX('#fff3b0', .8); this.banner('The Brahmastra strikes Ravana\'s heart!'); petals(W * .75, 200, 90); return; }
-    if (a === 'armor') { sparks(o.chest[0], o.chest[1], 8, ['#ffffff', '#ffd23f']); sfx.tick(); floatText(this.phase === 2 ? 'Only the Brahmastra!' : 'Armour!', o.chest[0], o.chest[1] - 30, '#dfe6ff', 20); return; }
+    if (a === 'heart') { this.fall = .001; this.proj = []; FX.flash = .6; FX.fcol = '#ffffff'; sfx.thunder(); hitFX('#fff3b0', .8); this.banner(_t('The Brahmastra strikes Ravana\'s heart!')); petals(W * .75, 200, 90); return; }
+    if (a === 'armor') { sparks(o.chest[0], o.chest[1], 8, ['#ffffff', '#ffd23f']); sfx.tick(); floatText(this.phase === 2 ? _t('Only the Brahmastra!') : _t('Armour!'), o.chest[0], o.chest[1] - 30, '#dfe6ff', 20); return; }
     sfx.hit(); r.flash = .2; this.cuts++;
-    if (a === 'main') { const p = o.head(2, -24); sparks(p[0], p[1], 18); floatText('It regrows!', p[0], p[1] - 40, '#ffb0a0', 22); }
+    if (a === 'main') { const p = o.head(2, -24); sparks(p[0], p[1], 18); floatText(_t('It regrows!'), p[0], p[1] - 40, '#ffb0a0', 22); }
     else { const i = +a.slice(1); this.gone[i] = 1; this.regrow[i] = this.phase === 2 ? 3 : 5; const p = o.head(HEADX(i), HEADY(i)); sparks(p[0], p[1], 20, ['#ffffff', '#ffd23f', '#ff9f1c']); floatText(Math.min(this.cuts, 10) + ' / 10', p[0], p[1] - 40, '#ffe27a', 24); }
-    if (this.phase === 1 && this.cuts >= 10) { this.phase = 2; this.banner('Vibhishana: "Aim the Brahmastra at his heart!"', '#ffe27a', 3.4); sfx.conch(); }
+    if (this.phase === 1 && this.cuts >= 10) { this.phase = 2; this.banner(_t('Vibhishana: "Aim the Brahmastra at his heart!"'), '#ffe27a', 3.4); sfx.conch(); }
   }
   /* ----- Indrajit ----- */
   u_indrajit(dt) {
@@ -301,7 +301,7 @@ class Archery extends Base {
       if (!this.fired && j.drawAmt >= 1 && this.ijOut.hB) { this.fired = true; j.nocked = false; j.drawAmt = 0; const [hx, hy] = this.ijOut.hB, d = dist(hx, hy, tx, ty), sp = 380 + (6 - this.ijHP) * 25; this.proj.push(new Proj({ x: hx - 20, y: hy, vx: (tx - hx) / d * sp, vy: (ty - hy) / d * sp, home: 1.1, r: 15, kind: 'serpent' })); sfx.twang(); }
       if (this.stT <= 0) { this.st = 'hidden'; this.stT = rand(.6, 1.2); }
       const o = this.ijOut;
-      if (o.chest && this.vis > .5) { const hd = o.head(2, -24); const a = this.arrowHits((x, y) => dist(x, y, o.chest[0], o.chest[1]) < 34 || dist(x, y, hd[0], hd[1]) < 22); if (a) { this.ijHP--; j.flash = .3; sfx.hit(); sparks(o.chest[0], o.chest[1], 22, ['#d8b0ff', '#ffffff']); floatText(this.ijHP > 0 ? 'Hit! ' + (6 - this.ijHP) + ' / 6' : 'Indrajit falls!', o.chest[0], o.chest[1] - 50, '#ffe27a', 26); this.st = 'hidden'; this.stT = .9; if (this.ijHP <= 0) { this.fallen = { x: j.x, y: j.y, t: 0 }; this.finish(true, this.hearts >= 5 ? 3 : this.hearts >= 3 ? 2 : 1); } } }
+      if (o.chest && this.vis > .5) { const hd = o.head(2, -24); const a = this.arrowHits((x, y) => dist(x, y, o.chest[0], o.chest[1]) < 34 || dist(x, y, hd[0], hd[1]) < 22); if (a) { this.ijHP--; j.flash = .3; sfx.hit(); sparks(o.chest[0], o.chest[1], 22, ['#d8b0ff', '#ffffff']); floatText(this.ijHP > 0 ? _t('Hit! ') + (6 - this.ijHP) + ' / 6' : _t('Indrajit falls!'), o.chest[0], o.chest[1] - 50, '#ffe27a', 26); this.st = 'hidden'; this.stT = .9; if (this.ijHP <= 0) { this.fallen = { x: j.x, y: j.y, t: 0 }; this.finish(true, this.hearts >= 5 ? 3 : this.hearts >= 3 ? 2 : 1); } } }
     } else this.vis = Math.max(0, this.vis - dt * 4);
   }
   draw() {
@@ -330,13 +330,13 @@ class Archery extends Base {
     this.proj.forEach(p => p.draw()); this.arrows.forEach(a => a.draw());
     // HUD
     this.drawHearts();
-    if (m === 'tataka') progressHUD('Tataka', this.bhp / 8, '#ff4a3d');
-    if (m === 'yagna') { progressHUD('Yagna purity', this.purity / 100, '#ffb030'); hudPill(W / 2, 92, 'Demons ' + Math.min(this.kills, 16) + ' / 16'); }
-    if (m === 'deer') { progressHUD('Deer hit  ' + this.hits + ' / 3', this.hits / 3, '#ffd23f'); hudPill(W / 2, 92, 'Arrows left: ' + this.arrowsLeft, this.arrowsLeft <= 3 ? '#ff9a8a' : '#fff1d6'); }
-    if (m === 'ravana') { if (this.phase === 1) progressHUD('Heads cut', Math.min(1, this.cuts / 10), '#ffd23f'); else progressHUD('Brahmastra charge', this.charge, '#fff3b0'); }
-    if (m === 'indrajit') progressHUD('Indrajit', this.ijHP / 6, '#9a5fe0');
-    if (m === 'ravana' && this.phase === 2 && !this.fall) T('Keep holding at full draw until the bow GLOWS, then release at his heart!', W / 2, H - 28, 18, '#fff3b0', 'center', { w: 800, stroke: '#2a0806', sw: 4 });
-    if (this.t < 6 && !this.res) T(TOUCH ? 'Drag to aim · hold & release to shoot' : 'Mouse to aim · hold & release to shoot  (or ↑ ↓ + Space)', W / 2, H - 28, 17, 'rgba(255,240,210,.85)', 'center', { w: 700, stroke: '#2a0806', sw: 3 });
+    if (m === 'tataka') progressHUD(_t('Tataka'), this.bhp / 8, '#ff4a3d');
+    if (m === 'yagna') { progressHUD(_t('Yagna purity'), this.purity / 100, '#ffb030'); hudPill(W / 2, 92, _t('Demons ') + Math.min(this.kills, 16) + ' / 16'); }
+    if (m === 'deer') { progressHUD(_t('Deer hit  ') + this.hits + ' / 3', this.hits / 3, '#ffd23f'); hudPill(W / 2, 92, _t('Arrows left: ') + this.arrowsLeft, this.arrowsLeft <= 3 ? '#ff9a8a' : '#fff1d6'); }
+    if (m === 'ravana') { if (this.phase === 1) progressHUD(_t('Heads cut'), Math.min(1, this.cuts / 10), '#ffd23f'); else progressHUD(_t('Brahmastra charge'), this.charge, '#fff3b0'); }
+    if (m === 'indrajit') progressHUD(_t('Indrajit'), this.ijHP / 6, '#9a5fe0');
+    if (m === 'ravana' && this.phase === 2 && !this.fall) T(_t('Keep holding at full draw until the bow GLOWS, then release at his heart!'), W / 2, H - 28, 18, '#fff3b0', 'center', { w: 800, stroke: '#2a0806', sw: 4 });
+    if (this.t < 6 && !this.res) T(TOUCH ? _t('Drag to aim · hold & release to shoot') : _t('Mouse to aim · hold & release to shoot  (or ↑ ↓ + Space)'), W / 2, H - 28, 17, 'rgba(255,240,210,.85)', 'center', { w: 700, stroke: '#2a0806', sw: 3 });
     this.drawBanners();
   }
 }
@@ -372,35 +372,35 @@ class Trial extends Base {
     super(ch); this.phase = 0; this.lift = 0; this.bend = 0; this.needle = 0; this.nd = 1; this.zone = .22; this.pull = 0; this.mist = 0; this.timeLeft = 75; this.red = 0; this.redT = 1.6;
     this.me = new Actor(ch.hero, 520, GROUND, { s: 1.25, pose: 'lift' }); this.me.lift = 0; this.me.weapon = null; this.out = {};
     this.watch = [new Actor('janaka', 1010, GROUND - 40, { dir: -1, s: .95, pose: 'idle' }), new Actor('sita', 1130, GROUND - 40, { dir: -1, s: .95, pose: 'namaste' }), new Actor('vishwamitra', 140, GROUND - 40, { s: .95, pose: 'bless' })];
-    this.broken = 0; this.bannerY = 236; this.banner('Lift the bow of Shiva!');
+    this.broken = 0; this.bannerY = 236; this.banner(_t('Lift the bow of Shiva!'));
   }
   press() { return kp('Space', 'Enter', 'KeyJ') || !!(IN.tap && !IN.tap.used && !pointerOnHUD() && (IN.tap.used = true)); }
   hold() { return kd('Space', 'Enter', 'KeyJ') || (IN.down && !pointerOnHUD()); }
   update(dt) {
     this.tickBase(dt); this.watch.forEach(a => a.update(dt)); const me = this.me; me.update(dt);
-    if (!this.res && this.phase < 3) { this.timeLeft -= dt; if (this.timeLeft <= 0) { this.finish(false, 0, 'The bow did not move. Gather your strength and try again!'); return; } }
+    if (!this.res && this.phase < 3) { this.timeLeft -= dt; if (this.timeLeft <= 0) { this.finish(false, 0, _t('The bow did not move. Gather your strength and try again!')); return; } }
     if (this.phase === 0) {
       if (this.press()) { this.lift = Math.min(1, this.lift + .065 + (this.lift > .93 ? .05 : 0)); sfx.tick(); FX.shake = Math.max(FX.shake, .06); }
       if (this.lift < 1) this.lift = Math.max(0, this.lift - dt * .16 * (1 - this.lift * .4));
       me.pose = 'lift'; me.lift = this.lift; me.strain = .5 + this.lift * .5;
-      if (this.lift >= 1) { this.phase = 1; me.pose = 'bow'; me.aim = 0; me.drawAmt = 0; me.nocked = false; sfx.good(); this.banner('Now bend it: press in the golden zone!'); petals(640, 300, 20); }
+      if (this.lift >= 1) { this.phase = 1; me.pose = 'bow'; me.aim = 0; me.drawAmt = 0; me.nocked = false; sfx.good(); this.banner(_t('Now bend it: press in the golden zone!')); petals(640, 300, 20); }
     } else if (this.phase === 1) {
       this.needle += this.nd * dt * (1.1 + this.bend * .35); if (this.needle > 1) { this.needle = 1; this.nd = -1; } if (this.needle < -1) { this.needle = -1; this.nd = 1; }
       if (this.press()) {
-        if (Math.abs(this.needle) < this.zone) { this.bend++; sfx.good(); FX.shake = .2; this.zone *= .82; floatText(['Steady!', 'Stronger!', 'It bends!'][this.bend - 1] || 'Yes!', 640, 260, '#ffe27a', 30); }
-        else { this.mist++; sfx.bad(); this.bend = Math.max(0, this.bend - (this.bend > 0 ? 0 : 0)); floatText('It slips!', 640, 260, '#ff9a8a', 26); FX.shake = .15; }
-        if (this.bend >= 3) { this.phase = 2; this.banner('Draw the string! Release when it glows red', '#ffe27a', 2.6); }
+        if (Math.abs(this.needle) < this.zone) { this.bend++; sfx.good(); FX.shake = .2; this.zone *= .82; floatText([_t('Steady!'), _t('Stronger!'), _t('It bends!')][this.bend - 1] || _t('Yes!'), 640, 260, '#ffe27a', 30); }
+        else { this.mist++; sfx.bad(); this.bend = Math.max(0, this.bend - (this.bend > 0 ? 0 : 0)); floatText(_t('It slips!'), 640, 260, '#ff9a8a', 26); FX.shake = .15; }
+        if (this.bend >= 3) { this.phase = 2; this.banner(_t('Draw the string! Release when it glows red'), '#ffe27a', 2.6); }
       }
       me.drawAmt = lerp(me.drawAmt, this.bend / 3 * .55, 1 - Math.exp(-dt * 8));
     } else if (this.phase === 2) {
       this.redT -= dt; this.grace = Math.max(0, (this.grace || 0) - dt); if (this.redT <= 0) { this.red = this.red ? 0 : 1; this.redT = this.red ? .7 : rand(1.0, 1.6); if (this.red) { sfx.tick(); this.grace = .3; } }
       if (this.hold()) {
-        if (this.red && this.grace > 0) { /* reaction time */ } else if (this.red) { this.pull = Math.max(0, this.pull - dt * .9); if (!this.redHit) { this.redHit = 1; this.mist++; sfx.bad(); FX.shake = .25; floatText('Strain! Let go!', 640, 250, '#ff9a8a', 26); } }
+        if (this.red && this.grace > 0) { /* reaction time */ } else if (this.red) { this.pull = Math.max(0, this.pull - dt * .9); if (!this.redHit) { this.redHit = 1; this.mist++; sfx.bad(); FX.shake = .25; floatText(_t('Strain! Let go!'), 640, 250, '#ff9a8a', 26); } }
         else { this.pull = Math.min(1, this.pull + dt * .32); FX.shake = Math.max(FX.shake, .04); }
       } else { this.pull = Math.max(0, this.pull - dt * .05); }
       if (!this.red) this.redHit = 0;
       me.drawAmt = .55 + this.pull * .45;
-      if (this.pull >= 1) { this.phase = 3; this.broken = .001; sfx.thunder(); FX.flash = .8; FX.fcol = '#ffffff'; hitFX('#ffffff', 1); this.banner('The bow of Shiva breaks!'); petals(640, 200, 90); }
+      if (this.pull >= 1) { this.phase = 3; this.broken = .001; sfx.thunder(); FX.flash = .8; FX.fcol = '#ffffff'; hitFX('#ffffff', 1); this.banner(_t('The bow of Shiva breaks!')); petals(640, 200, 90); }
     } else if (this.phase === 3) {
       this.broken += dt; me.pose = this.broken > .8 ? 'namaste' : 'bow'; me.drawAmt = 0;
       if (this.broken > .8) { this.watch[1].pose = 'namaste'; this.watch[0].pose = 'bless'; }
@@ -422,17 +422,17 @@ class Trial extends Base {
       if (this.out.hF) bigBowV(this.out.hF[0] + 8, this.out.hF[1], .78, this.out.hB, this.broken, this.t);
     }
     // HUD
-    if (this.phase === 0) { progressHUD('Lift the bow', this.lift, '#f7c948'); if (!this.res) T(TOUCH ? 'TAP rapidly!' : 'Tap SPACE / click rapidly!', W / 2, 120, 28, '#fff1d6', 'center', { w: 800, stroke: '#2a0806', sw: 5 }); }
+    if (this.phase === 0) { progressHUD(_t('Lift the bow'), this.lift, '#f7c948'); if (!this.res) T(TOUCH ? _t('TAP rapidly!') : _t('Tap SPACE / click rapidly!'), W / 2, 120, 28, '#fff1d6', 'center', { w: 800, stroke: '#2a0806', sw: 5 }); }
     if (this.phase === 1) {
-      progressHUD('Bend the bow  ' + this.bend + ' / 3', this.bend / 3, '#ff8a1f');
+      progressHUD(_t('Bend the bow  ') + this.bend + ' / 3', this.bend / 3, '#ff8a1f');
       const gx = W / 2, gy = 120, gw = 420; rr(gx - gw / 2, gy - 14, gw, 28, 14); ctx.fillStyle = 'rgba(30,8,6,.8)'; ctx.fill(); ctx.strokeStyle = '#f7c948'; ctx.lineWidth = 2; ctx.stroke();
       rr(gx - this.zone * gw / 2, gy - 12, this.zone * gw, 24, 12); ctx.fillStyle = lg(0, gy - 12, 0, gy + 12, ['#fff3b0', '#f7c948', '#c8890e']); ctx.fill();
       const nx = gx + this.needle * gw / 2; ctx.fillStyle = '#fff'; poly([[nx, gy - 22], [nx - 8, gy - 32], [nx + 8, gy - 32]]); ctx.fill(); ctx.fillRect(nx - 2, gy - 20, 4, 40);
-      T(TOUCH ? 'TAP in the gold' : 'SPACE / click in the gold', gx, gy + 40, 18, '#fff1d6', 'center', { w: 700, stroke: '#2a0806', sw: 4 });
+      T(TOUCH ? _t('TAP in the gold') : _t('SPACE / click in the gold'), gx, gy + 40, 18, '#fff1d6', 'center', { w: 700, stroke: '#2a0806', sw: 4 });
     }
     if (this.phase === 2) {
-      progressHUD('Draw the string', this.pull, this.red ? '#ff4a3d' : '#fff3b0');
-      T(this.red ? 'RELEASE!' : (TOUCH ? 'HOLD to draw' : 'HOLD Space / mouse'), W / 2, 120, this.red ? 40 : 26, this.red ? '#ff6a5a' : '#fff1d6', 'center', { w: 800, stroke: '#2a0806', sw: 6 });
+      progressHUD(_t('Draw the string'), this.pull, this.red ? '#ff4a3d' : '#fff3b0');
+      T(this.red ? _t('RELEASE!') : (TOUCH ? _t('HOLD to draw') : _t('HOLD Space / mouse')), W / 2, 120, this.red ? 40 : 26, this.red ? '#ff6a5a' : '#fff1d6', 'center', { w: 800, stroke: '#2a0806', sw: 6 });
       if (this.red) { ctx.save(); ctx.globalAlpha = .18; ctx.fillStyle = '#ff2a1a'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
     }
     if (this.phase < 3) hudPill(110, 92, '⏱ ' + Math.ceil(this.timeLeft) + 's', this.timeLeft < 15 ? '#ff9a8a' : '#fff1d6', 120);
@@ -458,7 +458,7 @@ class Dialogue extends Base {
     super(ch); this.tree = DLG[ch.cfg.tree]; this.i = -1; this.score = 0; this.next();
   }
   next() {
-    this.i++; if (this.i >= this.tree.length) { const n = this.tree.length, need = Math.ceil(n * .6); if (this.score >= need) this.finish(true, this.score === n ? 3 : this.score >= n - 1 ? 2 : 1); else this.finish(false, 0, 'Only ' + this.score + ' of ' + n + ' choices followed dharma. Think as ' + LOOK[this.hero].name + ' would, and try again.'); return; }
+    this.i++; if (this.i >= this.tree.length) { const n = this.tree.length, need = Math.ceil(n * .6); if (this.score >= need) this.finish(true, this.score === n ? 3 : this.score >= n - 1 ? 2 : 1); else this.finish(false, 0, LANG === 'hi' ? n + ' में से केवल ' + this.score + ' चुनाव धर्म के अनुसार थे। सोचिए, ' + LOOK[this.hero].name + ' क्या करते, और फिर कोशिश करें।' : 'Only ' + this.score + ' of ' + n + ' choices followed dharma. Think as ' + LOOK[this.hero].name + ' would, and try again.'); return; }
     const nd = this.tree[this.i]; this.nd = nd; this.st = 'speak'; this.chars = 0; this.choice = null; this.order = shuffle(nd.ch.map((_, k) => k));
     this.spk = new Actor(nd.who, 900, 528, { dir: -1, s: 1.5, pose: 'talk', mood: nd.mood }); this.me = new Actor(nd.other || this.hero, 380, 528, { s: 1.5, pose: 'idle' });
     if (nd.who === 'ravana') this.spk.weapon = null;
@@ -487,7 +487,7 @@ class Dialogue extends Base {
     tag(this.me, 380); tag(this.spk, 900);
     // lotuses (score)
     for (let k = 0; k < this.tree.length; k++) lotus(40 + k * 40, 92, 14, k < this.score ? 1 : k <= this.i ? .25 : .12);
-    hudPill(W / 2, 30, 'Choice ' + Math.min(this.i + 1, this.tree.length) + ' of ' + this.tree.length);
+    hudPill(W / 2, 30, _t('Choice ') + Math.min(this.i + 1, this.tree.length) + _t(' of ') + this.tree.length);
     const box = { x: 90, y: 440, w: 1100, h: 250 };
     glass(box.x, box.y, box.w, box.h, { r: 22 });
     if (this.st === 'speak') {
@@ -498,9 +498,9 @@ class Dialogue extends Base {
         this.order.forEach((k, j) => { const c = this.nd.ch[k], bx = box.x + 30 + j * (bw + 14); if (button(bx, box.y + 128, bw, 100, (j + 1) + '.  ' + c.t, { theme: 'dark', wrap: true, size: 17, key: 'Digit' + (j + 1) })) this.pickC(k); });
       }
     } else {
-      const c = this.choice; T(c.good ? '🪷 A choice of dharma!' : 'Hmm... not quite', box.x + 30, box.y + 32, 24, c.good ? '#ffd27a' : '#ff9a8a', 'left', { w: 800 });
+      const c = this.choice; T(c.good ? _t('🪷 A choice of dharma!') : _t('Hmm... not quite'), box.x + 30, box.y + 32, 24, c.good ? '#ffd27a' : '#ff9a8a', 'left', { w: 800 });
       TW(c.r.slice(0, Math.floor(this.chars)), box.x + 30, box.y + 74, box.w - 60, 22, '#fff1d6', 'left', { w: 600 });
-      if (this.rt > .4) T('▶ Click / Space to continue', box.x + box.w - 30, box.y + box.h - 28, 17, 'rgba(255,230,180,.8)', 'right', { w: 700, sh: false });
+      if (this.rt > .4) T(_t('▶ Click / Space to continue'), box.x + box.w - 30, box.y + box.h - 28, 17, 'rgba(255,230,180,.8)', 'right', { w: 700, sh: false });
     }
     this.drawBanners();
   }
@@ -519,7 +519,7 @@ class Bridge extends Base {
   constructor(ch) {
     super(ch); this.need = ch.cfg.stones || 14; this.placed = 0; this.end = 330; this.cam = 0; this.hearts = this.maxHearts = 3; this.SW = 120; this.SY = 488;
     this.stones = []; this.carrier = new Actor('hanuman', 0, 0, { pose: 'carry', s: .8 }); this.carrier.weapon = null; this.cOut = {}; this.ct = 0; this.falling = null; this.drift = []; this.perfect = 0;
-    this.army = []; this.loseMsg = 'Too many stones drifted away. The ocean is wide; try again!'; this.banner('Build the bridge to Lanka!');
+    this.army = []; this.loseMsg = _t('Too many stones drifted away. The ocean is wide; try again!'); this.banner(_t('Build the bridge to Lanka!'));
   }
   update(dt) {
     this.tickBase(dt); this.carrier.update(dt);
@@ -537,15 +537,15 @@ class Bridge extends Base {
       f.vy += 1500 * dt; f.y += f.vy * dt; f.rot = Math.sin(f.y * .03) * .05;
       if (f.y >= this.SY) {
         const left = f.x - this.SW / 2, gap = left - this.end;
-        if (gap > 22 || gap < -this.SW * .8) { this.drift.push({ x: f.x, y: this.SY + 12, t: 0 }); sfx.splash(); const fx_ = f.x - this.cam; burst(fx_, this.SY + 10, 20, { k: 'drop', c: ['#bfe6ff', '#ffffff'], g: 700, up: -300, smin: 40, smax: 200 }); floatText(gap > 0 ? 'Too far!' : 'Too close!', fx_, this.SY - 70, '#ff9a8a', 26); this.hurt(1, fx_, this.SY); }
+        if (gap > 22 || gap < -this.SW * .8) { this.drift.push({ x: f.x, y: this.SY + 12, t: 0 }); sfx.splash(); const fx_ = f.x - this.cam; burst(fx_, this.SY + 10, 20, { k: 'drop', c: ['#bfe6ff', '#ffffff'], g: 700, up: -300, smin: 40, smax: 200 }); floatText(gap > 0 ? _t('Too far!') : _t('Too close!'), fx_, this.SY - 70, '#ff9a8a', 26); this.hurt(1, fx_, this.SY); }
         else {
           const perfect = Math.abs(gap) < 12; this.end = Math.max(this.end, left + this.SW - (gap < 0 ? 0 : 0));
           this.stones.push({ x: f.x, y: this.SY, bob: rand(0, 6), w: this.SW }); this.placed++; sfx.thud(); sfx.splash(); FX.shake = .15;
           const sx_ = f.x - this.cam; burst(sx_, this.SY + 18, 14, { k: 'drop', c: ['#bfe6ff', '#ffffff'], g: 600, up: -260, smin: 30, smax: 160 });
-          if (perfect) { this.perfect++; floatText('Perfect! Jai Shri Ram!', sx_, this.SY - 80, '#ffe27a', 26); sfx.good(); sparks(sx_, this.SY - 10, 18); }
+          if (perfect) { this.perfect++; floatText(_t('Perfect! Jai Shri Ram!'), sx_, this.SY - 80, '#ffe27a', 26); sfx.good(); sparks(sx_, this.SY - 10, 18); }
           else floatText('+1', sx_, this.SY - 70, '#fff1d6', 24);
           if (this.placed % 3 === 0) this.army.push({ x: f.x, id: pick(['vanara', 'vanara', 'sugriva']), a: null });
-          if (this.placed >= this.need) { this.banner('The bridge reaches Lanka!'); this.finish(true, this.hearts >= 3 ? 3 : this.hearts >= 2 ? 2 : 1); }
+          if (this.placed >= this.need) { this.banner(_t('The bridge reaches Lanka!')); this.finish(true, this.hearts >= 3 ? 3 : this.hearts >= 2 ? 2 : 1); }
         }
         this.falling = null;
       }
@@ -571,8 +571,8 @@ class Bridge extends Base {
     if (!this.falling && this.cOut.hF) drawSetuStone(this.cOut.hF[0], this.cOut.hF[1] + 26, this.SW, 46, this.t);
     if (this.falling) drawSetuStone(this.falling.x, this.falling.y, this.SW, 46, this.t, { rot: this.falling.rot });
     ctx.restore();
-    this.drawHearts(); progressHUD('Bridge ' + this.placed + ' / ' + this.need, this.placed / this.need, '#9ad0ff');
-    if (this.t < 6 && !this.res) T(TOUCH ? 'TAP to drop the stone onto the end of the bridge' : 'Click / SPACE to drop the stone onto the end of the bridge', W / 2, H - 28, 18, '#fff1d6', 'center', { w: 700, stroke: '#2a0806', sw: 4 });
+    this.drawHearts(); progressHUD(_t('Bridge ') + this.placed + ' / ' + this.need, this.placed / this.need, '#9ad0ff');
+    if (this.t < 6 && !this.res) T(TOUCH ? _t('TAP to drop the stone onto the end of the bridge') : _t('Click / SPACE to drop the stone onto the end of the bridge'), W / 2, H - 28, 18, '#fff1d6', 'center', { w: 700, stroke: '#2a0806', sw: 4 });
     this.drawBanners();
   }
 }
@@ -591,13 +591,13 @@ class Diya extends Base {
     const rows = [[8, 260, 1020, 492, .8], [9, 190, 1090, 562, .95], [10, 120, 1160, 640, 1.1]];
     for (const [n, a, b, y, s] of rows) for (let i = 0; i < n; i++) this.d.push({ x: lerp(a, b, i / (n - 1)), y, s, lit: 0, glow: 0 });
     this.crowd = [new Actor('kausalya', 330, 470, { s: .78, pose: 'namaste' }), new Actor('bharata', 520, 470, { s: .8, pose: 'namaste' }), new Actor(this.hero === 'rama' ? 'sita' : 'rama', 760, 470, { s: .8, pose: 'bless', dir: -1 }), new Actor('vanara', 960, 470, { s: .7, pose: 'victory', dir: -1 })];
-    this.banner('Light every diya!');
+    this.banner(_t('Light every diya!'));
   }
   litCount() { return this.d.filter(d => d.lit).length; }
   light(d) { if (d.lit) return; d.lit = 1; d.glow = 1; const n = this.litCount(); tone(520 + n * 18, .25, 'sine', .05); sparks(d.x + 17 * d.s, d.y - 22 * d.s, 10); }
   update(dt) {
     this.tickBase(dt); this.crowd.forEach(a => a.update(dt)); if (this.res) return;
-    this.timeLeft -= dt; if (this.timeLeft <= 0) { this.finish(false, 0, 'The night wind won this time. Light the diyas faster!'); return; }
+    this.timeLeft -= dt; if (this.timeLeft <= 0) { this.finish(false, 0, _t('The night wind won this time. Light the diyas faster!')); return; }
     const tp = IN.tap && !IN.tap.used ? IN.tap : null;
     if (tp && !pointerOnHUD()) { let best = null, bd = 50; for (const d of this.d) { const dd = dist(tp.x, tp.y, d.x, d.y - 8 * d.s); if (dd < bd) { bd = dd; best = d; } } if (best) { tp.used = true; this.light(best); this.cur = this.d.indexOf(best); } }
     if (IN.down && !pointerOnHUD()) for (const d of this.d) if (!d.lit && dist(IN.x, IN.y, d.x, d.y - 8 * d.s) < 34) this.light(d);
@@ -609,7 +609,7 @@ class Diya extends Base {
     if (!this.gust && this.gustT <= 1.3) { const a = rand(60, 760); this.gust = { a, b: a + rand(340, 460), t: 0 }; sfx.whoosh(); }
     if (this.gust) { this.gust.t += dt; if (this.gust.t >= 1.3 && !this.gust.hit) { this.gust.hit = 1; noise(.8, .08, 600); for (const d of this.d) if (d.lit && d.x > this.gust.a && d.x < this.gust.b && Math.random() < .5) { d.lit = 0; burst(d.x + 17 * d.s, d.y - 26 * d.s, 5, { k: 'puff', c: ['#8a8a9a'], up: -60, smin: 10, smax: 50, rmin: 4, rmax: 8 }); } } if (this.gust.t > 2.1) { this.gust = null; this.gustT = rand(4, 5.5); } }
     this.d.forEach(d => d.glow = Math.max(0, d.glow - dt * 2));
-    if (this.litCount() === this.d.length) { this.banner('Ayodhya glows with light!'); petals(640, 200, 60); this.finish(true, this.timeLeft > 25 ? 3 : this.timeLeft > 10 ? 2 : 1); this.d.forEach(d => d.glow = 1); }
+    if (this.litCount() === this.d.length) { this.banner(_t('Ayodhya glows with light!')); petals(640, 200, 60); this.finish(true, this.timeLeft > 25 ? 3 : this.timeLeft > 10 ? 2 : 1); this.d.forEach(d => d.glow = 1); }
   }
   draw() {
     drawBG('ayodhya_night', 0, this.t);
@@ -618,10 +618,10 @@ class Diya extends Base {
     this.crowd.forEach(a => a.draw());
     for (let i = 0; i < this.d.length; i++) { const d = this.d[i]; drawDiya(d.x, d.y, d.s * 1.25, this.t, d.lit); if (d.glow) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; circ(d.x + 17 * d.s, d.y - 24 * d.s, 30 * d.glow); ctx.fillStyle = `rgba(255,230,140,${d.glow * .4})`; ctx.fill(); ctx.restore(); } if (!d.lit && !TOUCH) { circ(d.x, d.y - 8 * d.s, 28 * d.s); ctx.strokeStyle = `rgba(255,220,150,${.15 + .1 * Math.sin(this.t * 4 + i)})`; ctx.lineWidth = 1.5; ctx.stroke(); } }
     const c = this.d[this.cur]; if (performance.now() - IN.lastMove > 1500) { ctx.save(); ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 3; circ(c.x, c.y - 8 * c.s, 36 * c.s); ctx.stroke(); ctx.restore(); }
-    if (this.gust) { const g = this.gust, a = g.t < 1.3 ? .25 + .25 * Math.sin(g.t * 20) : clamp(2.1 - g.t, 0, 1) * .8; ctx.save(); ctx.strokeStyle = `rgba(200,220,255,${a})`; ctx.lineWidth = 3; ctx.lineCap = 'round'; for (let k = 0; k < 7; k++) { const y = 470 + k * 30, ox = (g.t * 500 + k * 70) % (g.b - g.a); ctx.beginPath(); ctx.moveTo(g.a + ox, y); ctx.quadraticCurveTo(g.a + ox + 40, y - 12, g.a + ox + 90, y); ctx.stroke(); } T(g.t < 1.3 ? '🌬 Wind coming!' : '', (g.a + g.b) / 2, 430, 20, '#dfe9ff', 'center', { w: 800, stroke: '#0a0a2a', sw: 4 }); ctx.restore(); }
-    progressHUD('Diyas lit ' + this.litCount() + ' / ' + this.d.length, f, '#ffb030');
+    if (this.gust) { const g = this.gust, a = g.t < 1.3 ? .25 + .25 * Math.sin(g.t * 20) : clamp(2.1 - g.t, 0, 1) * .8; ctx.save(); ctx.strokeStyle = `rgba(200,220,255,${a})`; ctx.lineWidth = 3; ctx.lineCap = 'round'; for (let k = 0; k < 7; k++) { const y = 470 + k * 30, ox = (g.t * 500 + k * 70) % (g.b - g.a); ctx.beginPath(); ctx.moveTo(g.a + ox, y); ctx.quadraticCurveTo(g.a + ox + 40, y - 12, g.a + ox + 90, y); ctx.stroke(); } T(g.t < 1.3 ? _t('🌬 Wind coming!') : '', (g.a + g.b) / 2, 430, 20, '#dfe9ff', 'center', { w: 800, stroke: '#0a0a2a', sw: 4 }); ctx.restore(); }
+    progressHUD(_t('Diyas lit ') + this.litCount() + ' / ' + this.d.length, f, '#ffb030');
     hudPill(110, 92, '⏱ ' + Math.ceil(this.timeLeft) + 's', this.timeLeft < 12 ? '#ff9a8a' : '#fff1d6', 120);
-    if (this.t < 6 && !this.res) T(TOUCH ? 'Tap or swipe over the diyas to light them' : 'Click / drag over diyas to light them  (or arrows + Space)', W / 2, H - 22, 17, '#fff1d6', 'center', { w: 700, stroke: '#2a0806', sw: 4 });
+    if (this.t < 6 && !this.res) T(TOUCH ? _t('Tap or swipe over the diyas to light them') : _t('Click / drag over diyas to light them  (or arrows + Space)'), W / 2, H - 22, 17, '#fff1d6', 'center', { w: 700, stroke: '#2a0806', sw: 4 });
     this.drawBanners();
   }
 }
@@ -642,8 +642,8 @@ class Catch extends Base {
     if (this.mode === 'berries') this.shab = new Actor('shabari', 150, GROUND + 14, { s: 1.05, pose: 'bless', dir: 1 });
     this.good = this.mode === 'garland' ? ['marigold', 'jasmine', 'rose', 'lotusF'] : this.mode === 'berries' ? ['jamun', 'jamun', 'mango', 'banana'] : ['mango', 'banana', 'jamun', 'marigold', 'lotusF'];
     this.bad = this.mode === 'garland' ? ['thorn'] : this.mode === 'berries' ? ['stone', 'thorn'] : ['snake', 'stone'];
-    this.loseMsg = this.mode === 'garland' ? 'Thorns pricked your fingers. Try again, gently!' : 'The forest is wild! Watch for snakes and stones.';
-    this.banner(this.mode === 'garland' ? 'Weave the varmala!' : this.mode === 'berries' ? 'Gather sweet fruits for Rama!' : 'Gather for the ashram!');
+    this.loseMsg = this.mode === 'garland' ? _t('Thorns pricked your fingers. Try again, gently!') : _t('The forest is wild! Watch for snakes and stones.');
+    this.banner(this.mode === 'garland' ? _t('Weave the varmala!') : this.mode === 'berries' ? _t('Gather sweet fruits for Rama!') : _t('Gather for the ashram!'));
   }
   update(dt) {
     this.tickBase(dt); const me = this.me;
@@ -664,7 +664,7 @@ class Catch extends Base {
       it.y += it.vy * dt; it.sw += dt * 2; it.x += (it.vx + Math.sin(it.sw) * 30) * dt; it.rot += it.vr * dt;
       if (!it.done && Math.abs(it.x - bx) < 52 && Math.abs(it.y - by) < 26) {
         it.done = 1;
-        if (ITEMS[it.k].good) { this.got++; this.col.push(it.k); sfx.pop(); sparks(it.x, it.y, 8, [ITEMS[it.k].c, '#fff3b0']); if (this.got >= this.need) { this.banner(this.mode === 'garland' ? 'The varmala is ready!' : 'The baskets are full!'); this.finish(true, this.hearts); } }
+        if (ITEMS[it.k].good) { this.got++; this.col.push(it.k); sfx.pop(); sparks(it.x, it.y, 8, [ITEMS[it.k].c, '#fff3b0']); if (this.got >= this.need) { this.banner(this.mode === 'garland' ? _t('The varmala is ready!') : _t('The baskets are full!')); this.finish(true, this.hearts); } }
         else { this.hurt(1, it.x, it.y); me.flash = .3; }
       }
       if (it.y > H + 40) it.done = 1;
@@ -681,9 +681,9 @@ class Catch extends Base {
     this.drawHearts();
     // garland progress
     glass(W / 2 - 250, 8, 500, 56, { r: 26, noShadow: true, lw: 2 });
-    T((this.mode === 'garland' ? 'Varmala ' : 'Gathered ') + this.got + ' / ' + this.need, W / 2 - 228, 36, 18, '#ffe9b8', 'left', { w: 800, sh: false });
+    T((this.mode === 'garland' ? _t('Varmala ') : _t('Gathered ')) + this.got + ' / ' + this.need, W / 2 - 228, 36, 18, '#ffe9b8', 'left', { w: 800, sh: false });
     for (let i = 0; i < this.need; i++) { const a = Math.PI * (.15 + .7 * i / (this.need - 1)), x = W / 2 + 90 + Math.cos(a) * -140, y = 22 + Math.sin(a) * 30; circ(x, y, 6); ctx.fillStyle = i < this.col.length ? ITEMS[this.col[i]].c : 'rgba(255,255,255,.12)'; ctx.fill(); if (i < this.col.length) { ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = 1; ctx.stroke(); } }
-    if (this.t < 6 && !this.res) T(TOUCH ? 'Slide your finger to move the basket' : 'Move the mouse (or ← →) to catch', W / 2, H - 22, 18, '#fff1d6', 'center', { w: 700, stroke: '#2a0806', sw: 4 });
+    if (this.t < 6 && !this.res) T(TOUCH ? _t('Slide your finger to move the basket') : _t('Move the mouse (or ← →) to catch'), W / 2, H - 22, 18, '#fff1d6', 'center', { w: 700, stroke: '#2a0806', sw: 4 });
     this.drawBanners();
   }
 }

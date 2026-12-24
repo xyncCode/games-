@@ -9,7 +9,7 @@ const tapNow = () => kp('Space', 'Enter') || (IN.tap && !IN.tap.used && !pointer
 /* ---------- DAHI HANDI: "Govinda aala re!" ---------- */
 class Handi extends Base {
   constructor(ch) {
-    super(ch); this.hearts = this.maxHearts = 3; this.loseMsg = 'The pyramid tumbled into a giggling heap! Line each friend up right on top, then try again.';
+    super(ch); this.hearts = this.maxHearts = 3; this.loseMsg = _t('The pyramid tumbled into a giggling heap! Line each friend up right on top, then try again.');
     this.CX = 640; this.TH = 92; this.base = GROUND + 30;
     // tier 0 (base) is ready; the player places the rest
     this.slots = [[-38, 1, 'gopa2'], [38, 1, 'gopa3'], [0, 2, 'gopa'], [0, 3, 'krishna']];
@@ -17,7 +17,7 @@ class Handi extends Base {
     this.k = 0; this.cx = this.CX - 300; this.cdir = 1; this.sway = .1; this.ph = 0; this.fall = null; this.wait = 1.1;
     this.splT = 3.5; this.water = []; this.phase = 'stack'; this.pot = { ph: rand(0, 6), broken: false, t: 0 }; this.perfects = 0;
     this.crowd = [['gopi', 120, 1], ['gopi2', 230, 1], ['yashoda', 1050, -1], ['gopi3', 1160, -1]].map(([id, x, d]) => new Actor(id, x, GROUND + 50, { s: .78, pose: 'cheer', dir: d }));
-    this.banner('Govinda aala re!');
+    this.banner(_t('Govinda aala re!'));
   }
   mk(id, dx, tier) { const a = new Actor(id, 0, 0, { s: .72, pose: tier === 0 ? 'lift' : 'lift' }); a.dx = dx; a.tier = tier; return a; }
   off(tier) { return Math.sin(this.ph) * this.sway * 34 * tier; }          // sideways lean of each tier
@@ -31,7 +31,7 @@ class Handi extends Base {
     if (this.res) return;
     // spectators splash water on the pyramid (a Dahi Handi tradition)
     this.splT -= dt;
-    if (this.splT <= 0) { this.splT = rand(3.2, 5); const fromL = Math.random() < .5; this.water.push({ x0: fromL ? 230 : 1050, t: 0 }); this.sway += .22; sfx.splash(); floatText('Splash!', fromL ? 330 : 950, 420, '#bfe8ff', 26); }
+    if (this.splT <= 0) { this.splT = rand(3.2, 5); const fromL = Math.random() < .5; this.water.push({ x0: fromL ? 230 : 1050, t: 0 }); this.sway += .22; sfx.splash(); floatText(_t('Splash!'), fromL ? 330 : 950, 420, '#bfe8ff', 26); }
     if (this.fall) { const f = this.fall; f.vy += 1400 * dt; f.a.y += f.vy * dt; f.a.x += f.vx * dt; f.a.update(dt); if (f.a.y > H + 160) { this.fall = null; this.wait = .6; } return; }
     if (this.wait > 0) { this.wait -= dt; return; }
     if (this.phase === 'stack') {
@@ -44,13 +44,13 @@ class Handi extends Base {
         const tx = this.CX + dx + this.off(tier), e = this.cx - tx, ae = Math.abs(e);
         if (ae <= 64) {
           const a = this.mk(id, dx, tier); this.placed.push(a); this.cl = null;
-          if (ae <= 15) { this.perfects++; floatText('Perfect!', tx, this.footY(tier) - 140, '#fff3b0', 26); sparks(tx, this.footY(tier) - 60, 14); sfx.good(); }
-          else { this.sway += ae / 64 * .45; floatText('Wobbly!', tx, this.footY(tier) - 140, '#ffd0a0', 22); sfx.thud(); }
+          if (ae <= 15) { this.perfects++; floatText(_t('Perfect!'), tx, this.footY(tier) - 140, '#fff3b0', 26); sparks(tx, this.footY(tier) - 60, 14); sfx.good(); }
+          else { this.sway += ae / 64 * .45; floatText(_t('Wobbly!'), tx, this.footY(tier) - 140, '#ffd0a0', 22); sfx.thud(); }
           this.k++; this.cx = this.cdir > 0 ? this.CX - 300 : this.CX + 300;
-          if (this.k >= this.slots.length) { this.phase = 'strike'; this.kr = a; a.pose = 'lift'; this.banner('Now smash the handi!'); }
+          if (this.k >= this.slots.length) { this.phase = 'strike'; this.kr = a; a.pose = 'lift'; this.banner(_t('Now smash the handi!')); }
         } else {
           this.fall = { a: this.cl, vy: -200, vx: Math.sign(e) * 160 }; this.cl.pose = 'hurt'; this.cl = null; this.sway += .3;
-          this.hurt(1, this.cx, this.footY(tier) - 60); floatText('Whoops!', this.cx, this.footY(tier) - 150, '#ff9a8a', 26);
+          this.hurt(1, this.cx, this.footY(tier) - 60); floatText(_t('Whoops!'), this.cx, this.footY(tier) - 150, '#ff9a8a', 26);
         }
       }
     } else if (this.phase === 'strike') {
@@ -61,9 +61,9 @@ class Handi extends Base {
         if (Math.abs(px - hx) < 34) {
           this.pot.broken = true; this.phase = 'done'; sfx.thud(); hitFX('#fff3b0', .35);
           const [qx, qy] = this.potPos(); burst(qx, qy, 40, { k: 'drop', c: ['#ffffff', '#fff6d8', '#ffe9a8'], g: 700, up: -120, smin: 60, smax: 320, rmin: 3, rmax: 7 }); burst(qx, qy, 18, { k: 'star', c: ['#c8703a', '#8a4214'], g: 600, smin: 80, smax: 260 });
-          this.placed.forEach(a => a.pose = 'cheer'); this.banner('Govinda aala re!');
+          this.placed.forEach(a => a.pose = 'cheer'); this.banner(_t('Govinda aala re!'));
           this.finish(true, this.hearts + (this.perfects >= 3 ? 1 : 0) - 0);
-        } else { this.sway += .25; floatText('Missed!', hx, this.kr.y - 170, '#ff9a8a', 24); this.hurt(1, hx, this.kr.y - 120); }
+        } else { this.sway += .25; floatText(_t('Missed!'), hx, this.kr.y - 170, '#ff9a8a', 24); this.hurt(1, hx, this.kr.y - 120); }
       }
     }
   }
@@ -86,11 +86,11 @@ class Handi extends Base {
     if (this.cl) { const [dx, tier] = this.slots[this.k], tx = this.CX + dx + this.off(tier); ctx.save(); ctx.globalAlpha = .35 + .2 * Math.sin(this.t * 8); ell(tx, this.footY(tier) + 2, 30, 8); ctx.fillStyle = '#fff3b0'; ctx.fill(); ctx.restore(); this.cl.draw(); }
     if (this.fall) this.fall.a.draw();
     // sway meter
-    glass(W - 230, 64, 200, 44, { r: 22, noShadow: true, lw: 2 }); T('Wobble', W - 214, 87, 15, '#ffe9b8', 'left', { w: 800, sh: false }); bar(W - 150, 79, 104, 14, clamp(this.sway / 1.2, 0, 1), this.sway > .8 ? '#ff6a5a' : '#7ee0a0');
+    glass(W - 230, 64, 200, 44, { r: 22, noShadow: true, lw: 2 }); T(_t('Wobble'), W - 214, 87, 15, '#ffe9b8', 'left', { w: 800, sh: false }); bar(W - 150, 79, 104, 14, clamp(this.sway / 1.2, 0, 1), this.sway > .8 ? '#ff6a5a' : '#7ee0a0');
     this.drawHearts();
     const n = Math.min(this.k, this.slots.length);
-    progressHUD(this.phase === 'stack' ? 'Pyramid ' + (n + 3) + ' / 7 govindas' : this.phase === 'strike' ? 'Swing when the handi is above Kanha!' : 'Handi broken!', this.phase === 'stack' ? (n + 3) / 7 : 1, '#ffd27a');
-    this.hint(TOUCH ? 'Tap when the climber is right above the glowing spot' : 'Press SPACE (or click) when the climber is right above the glowing spot');
+    progressHUD(this.phase === 'stack' ? _t('Pyramid ') + (n + 3) + _t(' / 7 govindas') : this.phase === 'strike' ? _t('Swing when the handi is above Kanha!') : _t('Handi broken!'), this.phase === 'stack' ? (n + 3) / 7 : 1, '#ffd27a');
+    this.hint(TOUCH ? _t('Tap when the climber is right above the glowing spot') : _t('Press SPACE (or click) when the climber is right above the glowing spot'));
     this.drawBanners();
   }
 }
@@ -104,8 +104,8 @@ class Fire extends Base {
     this.boys = [['gopa', 600], ['gopa2', 660], ['gopa3', 720]].map(([id, x]) => new Actor(id, x, 548, { s: .62, pose: 'grieve' }));
     const spots = [[260, 450], [360, 640], [200, 560], [1040, 440], [1120, 620], [960, 680], [460, 430], [820, 430], [1180, 520], [120, 660], [560, 690], [760, 690]];
     this.cows = spots.map(([x, y], i) => ({ x, y, coat: i % 5, calf: i % 4 === 3, st: 'graze', tx: x, ty: y, wt: rand(1, 4), ph: rand(0, 9), dir: Math.random() < .5 ? -1 : 1, walk: 0 }));
-    this.phase = 'gather'; this.sw = 0; this.loseMsg = 'Too many cows ran off into the smoke. Gather them faster - cows inside your glow follow you!';
-    this.banner('Gather everyone in the circle!');
+    this.phase = 'gather'; this.sw = 0; this.loseMsg = _t('Too many cows ran off into the smoke. Gather them faster - cows inside your glow follow you!');
+    this.banner(_t('Gather everyone in the circle!'));
   }
   R() { return lerp(720, 250, clamp(this.time / this.DUR, 0, 1)); }            // fire ellipse x-radius (y-radius = R * .36)
   ed(x, y) { return Math.hypot((x - 640) / 1, (y - 560) / .36); }              // elliptical distance from the centre
@@ -125,13 +125,13 @@ class Fire extends Base {
       for (const c of this.cows) {
         const d = Math.hypot(c.x - this.kx, c.y - this.ky), ce = this.ed(c.x, c.y);
         if (c.st === 'fled') { c.x += c.dir * 260 * dt; c.walk = 1; continue; }
-        if (c.st !== 'safe' && ce > R - 10) { c.st = 'fled'; c.dir = c.x < 640 ? -1 : 1; floatText('Moo!', c.x, c.y - 80, '#ffb0a0', 20); sfx.bad(); continue; }
-        if (c.st === 'graze') { if (d < FR) { c.st = 'follow'; sfx.pop(); floatText('Moo!', c.x, c.y - 80, '#fff', 18); } else { c.wt -= dt; if (c.wt <= 0) { c.wt = rand(2, 4); c.tx = c.x + rand(-60, 60); c.ty = clamp(c.y + rand(-30, 30), 420, 690); } } }
+        if (c.st !== 'safe' && ce > R - 10) { c.st = 'fled'; c.dir = c.x < 640 ? -1 : 1; floatText(_t('Moo!'), c.x, c.y - 80, '#ffb0a0', 20); sfx.bad(); continue; }
+        if (c.st === 'graze') { if (d < FR) { c.st = 'follow'; sfx.pop(); floatText(_t('Moo!'), c.x, c.y - 80, '#fff', 18); } else { c.wt -= dt; if (c.wt <= 0) { c.wt = rand(2, 4); c.tx = c.x + rand(-60, 60); c.ty = clamp(c.y + rand(-30, 30), 420, 690); } } }
         else if (c.st === 'follow') { if (d > FR * 1.8) { c.st = 'graze'; c.wt = rand(1, 2); continue; } const k = followers.indexOf(c); c.tx = this.kx - this.dir * (80 + Math.floor(k / 3) * 54); c.ty = this.ky + ((k % 3) - 1) * 40; }
         else if (c.st === 'safe') { c.wt -= dt; if (c.wt <= 0) { c.wt = rand(2, 4); const a = rand(0, TAU), r = rand(20, 120); c.tx = 640 + Math.cos(a) * r; c.ty = 560 + Math.sin(a) * r * .36; } }
         const dx = c.tx - c.x, dy = c.ty - c.y, dd = Math.hypot(dx, dy), cs = c.st === 'follow' ? 185 : 40;
         if (dd > 5) { c.x += dx / dd * Math.min(dd, cs * dt); c.y += dy / dd * Math.min(dd, cs * dt); c.walk = 1; if (Math.abs(dx) > 3) c.dir = Math.sign(dx); } else c.walk = 0;
-        if (c.st === 'follow' && this.ed(c.x, c.y) < 150) { c.st = 'safe'; c.wt = 0; sfx.chime(); floatText('Safe!', c.x, c.y - 80, '#fff3b0', 22); }
+        if (c.st === 'follow' && this.ed(c.x, c.y) < 150) { c.st = 'safe'; c.wt = 0; sfx.chime(); floatText(_t('Safe!'), c.x, c.y - 80, '#fff3b0', 22); }
       }
       for (let i = 0; i < this.cows.length; i++) for (let j = i + 1; j < this.cows.length; j++) { const a = this.cows[i], b = this.cows[j]; if (a.st === 'fled' || b.st === 'fled') continue; const dx = b.x - a.x, dy = (b.y - a.y) * 2, d = Math.hypot(dx, dy); if (d < 64 && d > .01) { const p = (64 - d) * 3 * dt; a.x -= dx / d * p; b.x += dx / d * p; } }
       const left = this.cows.filter(c => c.st === 'graze' || c.st === 'follow').length;
@@ -139,14 +139,14 @@ class Fire extends Base {
         const safe = this.cows.filter(c => c.st === 'safe').length;
         if (safe < 7) { this.finish(false, 0, this.loseMsg); return; }
         this.cows.forEach(c => { if (c.st !== 'safe' && c.st !== 'fled') { c.st = 'fled'; c.dir = c.x < 640 ? -1 : 1; } });
-        this.phase = 'swallow'; this.endR = this.R(); this.banner('"Close your eyes, friends!"'); this.kx = 640; this.ky = 600; me.x = 640; me.y = 600; me.dir = 1;
+        this.phase = 'swallow'; this.endR = this.R(); this.banner(_t('"Close your eyes, friends!"')); this.kx = 640; this.ky = 600; me.x = 640; me.y = 600; me.dir = 1;
       }
     } else if (this.phase === 'swallow') {
       const hold = kd('Space', 'Enter') || (IN.down && !pointerOnHUD());
       this.sw = clamp(this.sw + (hold ? dt : -dt * .5), 0, 3.2); me.pose = hold ? 'victory' : 'hold'; me.update(dt);
       if (hold && Math.random() < dt * 30) { const a = rand(0, TAU), R = this.endR * (1 - this.sw / 3.2); emit({ k: 'star', x: 640 + Math.cos(a) * R, y: 560 + Math.sin(a) * R * .36, vx: (640 - (640 + Math.cos(a) * R)) * 2, vy: (470 - (560 + Math.sin(a) * R * .36)) * 2, c: pick(['#ff9f1c', '#ffd23f', '#ff5a1a']), r: rand(3, 6), life: .5, add: true }); }
       if (this.sw >= 3.2) {
-        const safe = this.cows.filter(c => c.st === 'safe').length; this.boys.forEach(b => b.pose = 'cheer'); this.banner('The fire is gone!');
+        const safe = this.cows.filter(c => c.st === 'safe').length; this.boys.forEach(b => b.pose = 'cheer'); this.banner(_t('The fire is gone!'));
         this.finish(true, safe >= 12 ? 3 : safe >= 10 ? 2 : 1);
       }
     }
@@ -175,10 +175,10 @@ class Fire extends Base {
     if (this.phase === 'swallow' && this.sw > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; circ(640, 470, 30 + this.sw * 10); ctx.fillStyle = 'rgba(255,200,90,.25)'; ctx.fill(); ctx.restore(); }
     const safe = this.cows.filter(c => c.st === 'safe').length, fled = this.cows.filter(c => c.st === 'fled').length;
     this.drawHearts = () => { }; // no hearts in this leela
-    progressHUD('Cows safe ' + safe + ' / ' + this.cows.length, safe / this.cows.length, '#ffd27a');
-    if (this.phase === 'gather') hudPill(W / 2, 92, '🔥 Fire closes in ' + fmtTime(this.DUR - this.time) + (fled ? '   ·   ran off: ' + fled : ''), this.DUR - this.time < 12 ? '#ff9a8a' : '#fff1d6');
-    else { hudPill(W / 2, 92, TOUCH ? 'Hold your finger down to swallow the fire!' : 'HOLD Space (or the mouse) to swallow the fire!', '#fff3b0'); bar(W / 2 - 150, 120, 300, 14, this.sw / 3.2, '#ffd23f'); }
-    this.hint(TOUCH ? 'Drag to walk · cows in your glow follow you into the circle' : 'Mouse or arrow keys to walk · cows in your glow follow you into the circle');
+    progressHUD(_t('Cows safe ') + safe + ' / ' + this.cows.length, safe / this.cows.length, '#ffd27a');
+    if (this.phase === 'gather') hudPill(W / 2, 92, _t('🔥 Fire closes in ') + fmtTime(this.DUR - this.time) + (fled ? _t('   ·   ran off: ') + fled : ''), this.DUR - this.time < 12 ? '#ff9a8a' : '#fff1d6');
+    else { hudPill(W / 2, 92, TOUCH ? _t('Hold your finger down to swallow the fire!') : _t('HOLD Space (or the mouse) to swallow the fire!'), '#fff3b0'); bar(W / 2 - 150, 120, 300, 14, this.sw / 3.2, '#ffd23f'); }
+    this.hint(TOUCH ? _t('Drag to walk · cows in your glow follow you into the circle') : _t('Mouse or arrow keys to walk · cows in your glow follow you into the circle'));
     this.drawBanners();
   }
 }

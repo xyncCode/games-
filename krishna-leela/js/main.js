@@ -20,35 +20,35 @@ function save() { const j = JSON.stringify(SAVE); try { localStorage.setItem(SAV
 VOICE.on = SAVE.voice !== false;
 
 const S = { scene: 'title', t: 0, chId: null, cine: null, game: null, endT: 0, paused: false, trans: null, res: null, credT: 0 };
-const ENGINE_NAME = { crossing: 'River Crossing', butter: 'Makhan Heist', chase: 'Chase', mortar: 'Crawl & Pull', herd: 'Herding', crane: 'Boss Battle', rhythm: 'Rhythm Dance', govardhan: 'Shelter', melody: 'Melody', handi: 'Human Pyramid', fire: 'Rescue', arena: 'Wrestling Arena' };
+const ENGINE_NAME = { crossing: _t('River Crossing'), butter: _t('Makhan Heist'), chase: _t('Chase'), mortar: _t('Crawl & Pull'), herd: _t('Herding'), crane: _t('Boss Battle'), rhythm: _t('Rhythm Dance'), govardhan: _t('Shelter'), melody: _t('Melody'), handi: _t('Human Pyramid'), fire: _t('Rescue'), arena: _t('Wrestling Arena') };
 const CTRL = {
-  crossing: [['Hold → / mouse', 'Wade forward'], ['Let go', 'Brace when a big wave (!) comes']],
-  butter: [['Click a pot / ← →', 'Choose a pot'], ['Hold mouse / Space', 'Climb up & eat'], ['Let go', 'Duck when the anklets jingle']],
-  chase: [['Space / click', 'Jump over pots & calves'], ['↓ / click the ground', 'Slide under washing lines']],
-  mortar: [['← then →', 'Crawl (keep alternating)'], ['Click / Space', 'Pull in the gold zone']],
-  herd: [['Mouse / arrows', 'Walk with Krishna'], ['The glow', 'Cows inside it follow the flute'], ['Gaushala', 'Lead them into the pen']],
-  crane: [['Mouse / ← →', 'Dodge the red shadow'], ['Click / Space', 'Strike the stuck beak']],
-  rhythm: [['Click a hood / 1–5', 'Hit as the ring closes'], ['A S D F G', 'Also play the hoods']],
-  govardhan: [['Mouse / ← →', 'Slide the hill'], ['Watch the wind', 'Rain slants sideways'], ['⚡ warning', 'Catch lightning on the hill']],
-  melody: [['Watch & listen', 'Lotuses light up'], ['Click / 1–5', 'Play them back in order']],
-  handi: [['Click / Space', 'Drop the climber when he is right on top'], ['Watch the sway', 'Wobbly stacks swing more'], ['Click / Space', 'Swing when the pot is above Kanha']],
-  fire: [['Mouse / arrows', 'Walk with Krishna'], ['The glow', 'Cows inside it follow the flute'], ['Hold mouse / Space', 'Swallow the fire at the end']],
-  arena: [['Space / click', 'Slip aside, then grab a tusk'], ['↓  /  ↑', 'Duck punches / jump sweeps'], ['Click / Space', 'Strike Chanura']],
+  crossing: [[_t('Hold → / mouse'), _t('Wade forward')], [_t('Let go'), _t('Brace when a big wave (!) comes')]],
+  butter: [[_t('Click a pot / ← →'), _t('Choose a pot')], [_t('Hold mouse / Space'), _t('Climb up & eat')], [_t('Let go'), _t('Duck when the anklets jingle')]],
+  chase: [[_t('Space / click'), _t('Jump over pots & calves')], [_t('↓ / click the ground'), _t('Slide under washing lines')]],
+  mortar: [[_t('← then →'), _t('Crawl (keep alternating)')], [_t('Click / Space'), _t('Pull in the gold zone')]],
+  herd: [[_t('Mouse / arrows'), _t('Walk with Krishna')], [_t('The glow'), _t('Cows inside it follow the flute')], [_t('Gaushala'), _t('Lead them into the pen')]],
+  crane: [[_t('Mouse / ← →'), _t('Dodge the red shadow')], [_t('Click / Space'), _t('Strike the stuck beak')]],
+  rhythm: [[_t('Click a hood / 1–5'), _t('Hit as the ring closes')], ['A S D F G', _t('Also play the hoods')]],
+  govardhan: [[_t('Mouse / ← →'), _t('Slide the hill')], [_t('Watch the wind'), _t('Rain slants sideways')], [_t('⚡ warning'), _t('Catch lightning on the hill')]],
+  melody: [[_t('Watch & listen'), _t('Lotuses light up')], [_t('Click / 1–5'), _t('Play them back in order')]],
+  handi: [[_t('Click / Space'), _t('Drop the climber when he is right on top')], [_t('Watch the sway'), _t('Wobbly stacks swing more')], [_t('Click / Space'), _t('Swing when the pot is above Kanha')]],
+  fire: [[_t('Mouse / arrows'), _t('Walk with Krishna')], [_t('The glow'), _t('Cows inside it follow the flute')], [_t('Hold mouse / Space'), _t('Swallow the fire at the end')]],
+  arena: [[_t('Space / click'), _t('Slip aside, then grab a tusk')], ['↓  /  ↑', _t('Duck punches / jump sweeps')], [_t('Click / Space'), _t('Strike Chanura')]],
 };
 /* phone / tablet wording for the how-to screen */
 const CTRL_TOUCH = {
-  crossing: [['Hold the screen', 'Wade forward'], ['Let go', 'Brace when a big wave (!) comes']],
-  butter: [['Tap a pot', 'Choose a pot'], ['Hold your finger', 'Climb up & eat'], ['Let go', 'Duck when the anklets jingle']],
-  chase: [['JUMP button', 'Jump over pots & calves'], ['SLIDE button', 'Slide under washing lines']],
-  mortar: [['◀ then ▶ buttons', 'Crawl (keep alternating)'], ['Tap', 'Pull in the gold zone']],
-  herd: [['Drag your finger', 'Walk with Krishna'], ['The glow', 'Cows inside it follow the flute'], ['Gaushala', 'Lead them into the pen']],
-  crane: [['Drag left / right', 'Dodge the red shadow'], ['Tap', 'Strike the stuck beak']],
-  rhythm: [['Tap a hood', 'Hit as the ring closes']],
-  govardhan: [['Drag left / right', 'Slide the hill'], ['Watch the wind', 'Rain slants sideways'], ['⚡ warning', 'Catch lightning on the hill']],
-  melody: [['Watch & listen', 'Lotuses light up'], ['Tap the lotuses', 'Play them back in order']],
-  handi: [['Tap', 'Drop the climber when he is right on top'], ['Watch the sway', 'Wobbly stacks swing more'], ['Tap', 'Swing when the pot is above Kanha']],
-  fire: [['Drag your finger', 'Walk with Krishna'], ['The glow', 'Cows inside it follow the flute'], ['Hold your finger', 'Swallow the fire at the end']],
-  arena: [['Tap', 'Slip aside, then grab a tusk'], ['▼ / ▲ buttons', 'Duck punches / jump sweeps'], ['Tap', 'Strike Chanura']],
+  crossing: [[_t('Hold the screen'), _t('Wade forward')], [_t('Let go'), _t('Brace when a big wave (!) comes')]],
+  butter: [[_t('Tap a pot'), _t('Choose a pot')], [_t('Hold your finger'), _t('Climb up & eat')], [_t('Let go'), _t('Duck when the anklets jingle')]],
+  chase: [[_t('JUMP button'), _t('Jump over pots & calves')], [_t('SLIDE button'), _t('Slide under washing lines')]],
+  mortar: [[_t('◀ then ▶ buttons'), _t('Crawl (keep alternating)')], [_t('Tap'), _t('Pull in the gold zone')]],
+  herd: [[_t('Drag your finger'), _t('Walk with Krishna')], [_t('The glow'), _t('Cows inside it follow the flute')], [_t('Gaushala'), _t('Lead them into the pen')]],
+  crane: [[_t('Drag left / right'), _t('Dodge the red shadow')], [_t('Tap'), _t('Strike the stuck beak')]],
+  rhythm: [[_t('Tap a hood'), _t('Hit as the ring closes')]],
+  govardhan: [[_t('Drag left / right'), _t('Slide the hill')], [_t('Watch the wind'), _t('Rain slants sideways')], [_t('⚡ warning'), _t('Catch lightning on the hill')]],
+  melody: [[_t('Watch & listen'), _t('Lotuses light up')], [_t('Tap the lotuses'), _t('Play them back in order')]],
+  handi: [[_t('Tap'), _t('Drop the climber when he is right on top')], [_t('Watch the sway'), _t('Wobbly stacks swing more')], [_t('Tap'), _t('Swing when the pot is above Kanha')]],
+  fire: [[_t('Drag your finger'), _t('Walk with Krishna')], [_t('The glow'), _t('Cows inside it follow the flute')], [_t('Hold your finger'), _t('Swallow the fire at the end')]],
+  arena: [[_t('Tap'), _t('Slip aside, then grab a tusk')], [_t('▼ / ▲ buttons'), _t('Duck punches / jump sweeps')], [_t('Tap'), _t('Strike Chanura')]],
 };
 const tipOf = ch => (TOUCH && ch.tipT) || ch.tip;
 const ctrlRows = e => (TOUCH && CTRL_TOUCH[e]) || CTRL[e] || [];
@@ -112,7 +112,7 @@ function updCine(dt) {
 function cineInput() {
   const c = S.cine, p = c.panels[c.i];
   if (S.trans) return;
-  if (button(W - 150, 44, 130, 40, 'Skip ▶▶', { theme: 'dark', size: 16, key: 'Escape' })) { hush(); c.after(); return; }
+  if (button(W - 150, 44, 130, 40, _t('Skip ▶▶'), { theme: 'dark', size: 16, key: 'Escape' })) { hush(); c.after(); return; }
   const adv = kp('Space', 'Enter', 'ArrowRight') || (IN.tap && !IN.tap.used && (IN.tap.used = true));
   if (adv) { if (c.chars < p.text.length) c.chars = p.text.length; else if (c.i + 1 < c.panels.length) { c.i++; buildPanel(); sfx.click(); } else { hush(); c.after(); } }
 }
@@ -135,11 +135,11 @@ function drawCine() {
   ctx.fillStyle = lg(0, 540, 0, 625, ['rgba(0,0,0,0)', '#000']); ctx.fillRect(0, 540, W, H - 540);
   vignette();
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, 34); ctx.fillRect(0, H - 22, W, 22);
-  if (c.title && c.i === 0) { const a = clamp(Math.min(c.t * 2, (4.2 - c.t) * 1.5), 0, 1); if (a > 0) { ctx.save(); ctx.globalAlpha = a; T('Leela ' + (ORDER.indexOf(S.chId) + 1) + '  ·  ' + PLACES[c.title.place], W / 2, 84, 20, '#ffe9b8', 'center', { w: 700, stroke: '#0a0418', sw: 4 }); goldText(c.title.title, W / 2, 134, 54); ctx.restore(); } }
+  if (c.title && c.i === 0) { const a = clamp(Math.min(c.t * 2, (4.2 - c.t) * 1.5), 0, 1); if (a > 0) { ctx.save(); ctx.globalAlpha = a; T(_t('Leela ') + (ORDER.indexOf(S.chId) + 1) + '  ·  ' + PLACES[c.title.place], W / 2, 84, 20, '#ffe9b8', 'center', { w: 700, stroke: '#0a0418', sw: 4 }); goldText(c.title.title, W / 2, 134, 54); ctx.restore(); } }
   glass(100, 540, 1080, 150, { r: 22 });
   TW(p.text.slice(0, Math.floor(c.chars)), 134, 578, 1010, 22, '#fff1d6', 'left', { w: 600, lh: 30 });
   for (let i = 0; i < c.panels.length; i++) { circ(W / 2 - (c.panels.length - 1) * 9 + i * 18, 676, i === c.i ? 5 : 3.5); ctx.fillStyle = i === c.i ? '#ffd27a' : 'rgba(255,230,180,.35)'; ctx.fill(); }
-  if (c.chars >= p.text.length) T('▶ Click / Space', 1150, 670, 16, `rgba(255,230,180,${.6 + .4 * Math.sin(CLOCK * 4)})`, 'right', { w: 700, sh: false });
+  if (c.chars >= p.text.length) T(_t('▶ Click / Space'), 1150, 670, 16, `rgba(255,230,180,${.6 + .4 * Math.sin(CLOCK * 4)})`, 'right', { w: 700, sh: false });
   cineInput();
 }
 
@@ -155,21 +155,22 @@ function drawTitle(dt) {
   if (Math.random() < dt * 2.5) floatText(pick(['♪', '♫']), 690 + rand(0, 40), GROUND - 140, pick(['#fff3b0', '#bfe8ff', '#ffd0f0']), 26);
   vignette();
   ctx.save(); ctx.fillStyle = lg(0, 0, 0, 260, ['rgba(8,6,30,.75)', 'rgba(8,6,30,0)']); ctx.fillRect(0, 0, W, 260); ctx.restore();
-  goldText('कृष्ण लीला', W / 2, 56, 40, { grad: SAFFGRAD });
-  goldText('KRISHNA LEELA', W / 2, 122, 88);
-  T('T H E   D I V I N E   P L A Y', W / 2, 184, 22, '#ffe9b8', 'center', { w: 700, stroke: '#0a0418', sw: 4 });
+  goldText(LANG === 'hi' ? 'KRISHNA LEELA' : 'कृष्ण लीला', W / 2, 56, 40, { grad: SAFFGRAD });
+  goldText(_t('KRISHNA LEELA'), W / 2, 122, 88);
+  T(LANG === 'hi' ? 'दिव्य लीला' : 'T H E   D I V I N E   P L A Y', W / 2, 184, 22, '#ffe9b8', 'center', { w: 700, stroke: '#0a0418', sw: 4 });
   const done = ORDER.filter(id => SAVE.done[id]).length;
-  if (button(W / 2 - 180, 600, 360, 64, done ? 'Continue the Leela ▶' : 'Begin the Leela ▶', { theme: 'saffron', size: 24, sub: ORDER.length + ' stories of Krishna · ' + done + ' / ' + ORDER.length + ' played', key: 'Enter' })) { sfx.conch(); go(() => { S.scene = 'map'; }); }
-  if (button(20, 660, 200, 44, (VOICE.on ? '🔊 Narration ON' : '🔇 Narration OFF'), { theme: 'dark', size: 16 })) { VOICE.on = !VOICE.on; SAVE.voice = VOICE.on; save(); if (VOICE.on) speak('Narration on.'); else hush(); }
-  if (button(W - 220, 660, 200, 44, AU.muted ? '🔈 Sound OFF' : '🎵 Sound ON', { theme: 'dark', size: 16 })) { AU.muted = !AU.muted; if (AU.muted) hush(); }
-  T('Inspired by the Bhagavata Purana · told with devotion', W / 2, 700, 14, 'rgba(255,230,190,.75)', 'center', { w: 600, sh: false });
+  if (button(W / 2 - 180, 600, 360, 64, done ? _t('Continue the Leela ▶') : _t('Begin the Leela ▶'), { theme: 'saffron', size: 24, sub: ORDER.length + _t(' stories of Krishna · ') + done + ' / ' + ORDER.length + _t(' played'), key: 'Enter' })) { sfx.conch(); go(() => { S.scene = 'map'; }); }
+  if (button(20, 660, 200, 44, (VOICE.on ? _t('🔊 Narration ON') : _t('🔇 Narration OFF')), { theme: 'dark', size: 16 })) { VOICE.on = !VOICE.on; SAVE.voice = VOICE.on; save(); if (VOICE.on) speak(_t('Narration on.')); else hush(); }
+  if (button(W - 220, 660, 200, 44, AU.muted ? _t('🔈 Sound OFF') : _t('🎵 Sound ON'), { theme: 'dark', size: 16 })) { AU.muted = !AU.muted; if (AU.muted) hush(); }
+  if (button(W - 200, 20, 180, 46, LANG === 'hi' ? '🌐 English' : '🌐 हिंदी', { theme: 'dark', size: 18 })) { hush(); setLang(LANG === 'hi' ? 'en' : 'hi'); }
+  T(_t('Inspired by the Bhagavata Purana · told with devotion'), W / 2, 700, 14, 'rgba(255,230,190,.75)', 'center', { w: 600, sh: false });
 }
 
 /* ---------- chapter map ---------- */
 function drawMap() {
   drawBG('vrindavan', CLOCK * 4, CLOCK); ctx.fillStyle = 'rgba(6,4,24,.55)'; ctx.fillRect(0, 0, W, H);
-  goldText('The Leelas of Krishna', W / 2, 50, 46);
-  if (button(20, 20, 120, 42, '◀ Back', { theme: 'dark', size: 17, key: 'Escape' })) go(() => { S.scene = 'title'; });
+  goldText(_t('The Leelas of Krishna'), W / 2, 50, 46);
+  if (button(20, 20, 120, 42, _t('◀ Back'), { theme: 'dark', size: 17, key: 'Escape' })) go(() => { S.scene = 'title'; });
   const big = ORDER.length > 10, cols = big ? 6 : 5, tw = big ? 190 : 228, th = 214, gap = big ? 12 : 14, x0 = (W - (cols * tw + (cols - 1) * gap)) / 2, y0 = 100;
   ORDER.forEach((id, i) => {
     const ch = CH[id], x = x0 + (i % cols) * (tw + gap), y = y0 + Math.floor(i / cols) * (th + gap), un = isUnlocked(id), hov = un && hoverIn(x, y, tw, th);
@@ -190,10 +191,10 @@ function drawMap() {
   const total = ORDER.reduce((s, id) => s + (SAVE.stars[id] || 0), 0);
   T('★ ' + total + ' / ' + ORDER.length * 3, W - 30, 50, 20, '#ffd23f', 'right', { w: 800, stroke: '#0a0418', sw: 4 });
   const named = ORDER.filter(id => SAVE.stars[id] > 0).length;
-  T('🪈 Names of Krishna: ' + named + ' / ' + ORDER.length, W - 30, 78, 14, '#ffd27a', 'right', { w: 700, stroke: '#0a0418', sw: 3 });
+  T(_t('🪈 Names of Krishna: ') + named + ' / ' + ORDER.length, W - 30, 78, 14, '#ffd27a', 'right', { w: 700, stroke: '#0a0418', sw: 3 });
   const next = ORDER.find(id => !SAVE.done[id] && isUnlocked(id));
-  if (next) { if (button(W / 2 - 190, 580, 380, 56, (SAVE.done[ORDER[0]] ? 'Continue: ' : 'Begin: ') + CH[next].title, { theme: 'saffron', size: 19, key: 'Enter' })) go(() => startChapter(next)); }
-  else if (button(W / 2 - 190, 580, 380, 56, 'Watch the Ending ▶', { theme: 'saffron', size: 20, key: 'Enter' })) go(startEnding);
+  if (next) { if (button(W / 2 - 190, 580, 380, 56, (SAVE.done[ORDER[0]] ? _t('Continue: ') : _t('Begin: ')) + CH[next].title, { theme: 'saffron', size: 19, key: 'Enter' })) go(() => startChapter(next)); }
+  else if (button(W / 2 - 190, 580, 380, 56, _t('Watch the Ending ▶'), { theme: 'saffron', size: 20, key: 'Enter' })) go(startEnding);
 }
 
 /* ---------- how-to ---------- */
@@ -212,9 +213,9 @@ function drawHowto(dt) {
   goldText(ch.title, 480, 186, 40, { al: 'left' });
   TW(tipOf(ch), 480, 240, 560, 21, '#fff1d6', 'left', { w: 600, lh: 29 });
   ctrlRows(ch.engine).forEach(([k, v], i) => { const y = 390 + i * 50; rr(480, y - 19, 230, 38, 10); ctx.fillStyle = 'rgba(255,220,150,.12)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,220,150,.45)'; ctx.lineWidth = 1.5; ctx.stroke(); T(k, 595, y + 1, 16, '#ffe9b8', 'center', { w: 800, sh: false }); T(v, 730, y + 1, 17, '#fff1d6', 'left', { w: 600, sh: false }); });
-  const f = SAVE.fails[S.chId] || 0; if (f) T('Attempts so far: ' + f, 480, 548, 15, 'rgba(255,200,170,.75)', 'left', { w: 600, sh: false });
-  if (button(780, 556, 280, 56, 'Begin ▶', { theme: 'saffron', size: 24, key: ['Enter', 'Space'] })) go(playChapter);
-  if (button(20, 20, 150, 42, '◀ Chapters', { theme: 'dark', size: 17, key: 'Escape' })) go(() => { S.scene = 'map'; });
+  const f = SAVE.fails[S.chId] || 0; if (f) T(_t('Attempts so far: ') + f, 480, 548, 15, 'rgba(255,200,170,.75)', 'left', { w: 600, sh: false });
+  if (button(780, 556, 280, 56, _t('Begin ▶'), { theme: 'saffron', size: 24, key: ['Enter', 'Space'] })) go(playChapter);
+  if (button(20, 20, 150, 42, _t('◀ Chapters'), { theme: 'dark', size: 17, key: 'Escape' })) go(() => { S.scene = 'map'; });
 }
 
 /* ---------- play / pause / result ---------- */
@@ -228,17 +229,17 @@ function updPlay(dt) {
 function drawPlayHUD() {
   const ch = CH[S.chId];
   T(ch.title, 20, 26, 20, '#ffe9b8', 'left', { w: 800, stroke: '#0a0418', sw: 4 });
-  T('Leela ' + (ORDER.indexOf(S.chId) + 1) + ' · ' + PLACES[ch.place], 20, 50, 13, 'rgba(255,220,170,.8)', 'left', { w: 700, stroke: '#0a0418', sw: 3 });
+  T(_t('Leela ') + (ORDER.indexOf(S.chId) + 1) + ' · ' + PLACES[ch.place], 20, 50, 13, 'rgba(255,220,170,.8)', 'left', { w: 700, stroke: '#0a0418', sw: 3 });
   if (!S.game.res && button(W - 64, 12, 50, 44, 'II', { theme: 'dark', size: 18 })) { S.paused = true; hush(); }
 }
 function drawPause() {
   ctx.fillStyle = 'rgba(4,4,16,.6)'; ctx.fillRect(0, 0, W, H);
-  glass(W / 2 - 220, 140, 440, 430, { r: 24 }); goldText('Paused', W / 2, 196, 48);
-  if (button(W / 2 - 160, 250, 320, 56, 'Resume', { theme: 'saffron', size: 22, key: ['Escape', 'KeyP', 'Enter'] })) S.paused = false;
-  if (button(W / 2 - 160, 320, 320, 52, 'Restart Chapter', { theme: 'gold', size: 20 })) go(playChapter);
-  if (button(W / 2 - 160, 386, 320, 52, VOICE.on ? '🔊 Narration ON' : '🔇 Narration OFF', { theme: 'dark', size: 18 })) { VOICE.on = !VOICE.on; SAVE.voice = VOICE.on; save(); }
-  if (button(W / 2 - 160, 452, 320, 52, 'Quit to Chapters', { theme: 'dark', size: 18 })) go(() => { S.scene = 'map'; S.game = null; music('calm'); });
-  T('M: sound on/off', W / 2, 540, 15, 'rgba(255,230,190,.7)', 'center', { w: 600, sh: false });
+  glass(W / 2 - 220, 140, 440, 430, { r: 24 }); goldText(_t('Paused'), W / 2, 196, 48);
+  if (button(W / 2 - 160, 250, 320, 56, _t('Resume'), { theme: 'saffron', size: 22, key: ['Escape', 'KeyP', 'Enter'] })) S.paused = false;
+  if (button(W / 2 - 160, 320, 320, 52, _t('Restart Chapter'), { theme: 'gold', size: 20 })) go(playChapter);
+  if (button(W / 2 - 160, 386, 320, 52, VOICE.on ? _t('🔊 Narration ON') : _t('🔇 Narration OFF'), { theme: 'dark', size: 18 })) { VOICE.on = !VOICE.on; SAVE.voice = VOICE.on; save(); }
+  if (button(W / 2 - 160, 452, 320, 52, _t('Quit to Chapters'), { theme: 'dark', size: 18 })) go(() => { S.scene = 'map'; S.game = null; music('calm'); });
+  T(_t('M: sound on/off'), W / 2, 540, 15, 'rgba(255,230,190,.7)', 'center', { w: 600, sh: false });
 }
 function drawResult(dt) {
   S.t += dt; const g = S.game, r = S.res, ch = CH[S.chId];
@@ -246,23 +247,23 @@ function drawResult(dt) {
   const a = ease.back(S.t * 2.5); ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(.85 + .15 * a, .85 + .15 * a); ctx.translate(-W / 2, -H / 2);
   glass(W / 2 - 360, 110, 720, 500, { r: 28 });
   if (r.win) {
-    goldText('Leela Complete', W / 2, 168, 50);
+    goldText(_t('Leela Complete'), W / 2, 168, 50);
     for (let k = 0; k < 3; k++) { const on = k < r.stars, ap = clamp((S.t - .3 - k * .25) * 4, 0, 1), s = on ? .6 + .4 * ease.back(ap) : 1; ctx.save(); ctx.translate(W / 2 + (k - 1) * 90, 250 - (k === 1 ? 14 : 0)); ctx.scale(s, s); T('★', 0, 0, 82, on && ap > 0 ? '#ffd23f' : 'rgba(255,255,255,.16)', 'center', { w: 900, stroke: on && ap > 0 ? '#7a4a04' : null, sw: 6 }); ctx.restore(); if (on && Math.abs(S.t - .3 - k * .25) < dt) { sfx.chime(); sparks(W / 2 + (k - 1) * 90, 250, 16); } }
     TW(ch.win, W / 2 - 300, 330, 600, 21, '#fff1d6', 'left', { w: 600, lh: 30 });
-    const nm = NAMES[S.chId]; if (nm) { const ap = clamp((S.t - 1.1) * 3, 0, 1); ctx.save(); ctx.globalAlpha = ap; T('NAME EARNED', W / 2, 452, 13, 'rgba(255,220,170,.75)', 'center', { w: 800, sh: false }); T(nm[0] + '  ·  ' + nm[1], W / 2, 480, 22, '#ffd23f', 'center', { w: 800, sh: false }); ctx.restore(); }
+    const nm = NAMES[S.chId]; if (nm) { const ap = clamp((S.t - 1.1) * 3, 0, 1); ctx.save(); ctx.globalAlpha = ap; T(_t('NAME EARNED'), W / 2, 452, 13, 'rgba(255,220,170,.75)', 'center', { w: 800, sh: false }); T(nm[0] + '  ·  ' + nm[1], W / 2, 480, 22, '#ffd23f', 'center', { w: 800, sh: false }); ctx.restore(); }
     const last = ORDER.indexOf(S.chId) === ORDER.length - 1;
-    if (button(W / 2 - 300, 520, 270, 60, last ? 'The Ending ▶' : 'Continue ▶', { theme: 'saffron', size: 22, key: ['Enter', 'Space'] })) CG.midgame(() => go(nextChapter));
-    if (button(W / 2 - 14, 520, 150, 60, 'Replay', { theme: 'gold', size: 20 })) CG.midgame(() => go(playChapter));
-    if (button(W / 2 + 150, 520, 150, 60, 'Chapters', { theme: 'dark', size: 18, key: 'Escape' })) go(() => { S.scene = 'map'; S.game = null; music('calm'); });
+    if (button(W / 2 - 300, 520, 270, 60, last ? _t('The Ending ▶') : _t('Continue ▶'), { theme: 'saffron', size: 22, key: ['Enter', 'Space'] })) CG.midgame(() => go(nextChapter));
+    if (button(W / 2 - 14, 520, 150, 60, _t('Replay'), { theme: 'gold', size: 20 })) CG.midgame(() => go(playChapter));
+    if (button(W / 2 + 150, 520, 150, 60, _t('Chapters'), { theme: 'dark', size: 18, key: 'Escape' })) go(() => { S.scene = 'map'; S.game = null; music('calm'); });
   } else {
-    goldText('Try Again', W / 2, 168, 52, { grad: REDGRAD });
-    TW(r.msg || 'Do not lose heart.', W / 2 - 300, 240, 600, 22, '#fff1d6', 'left', { w: 600, lh: 31 });
-    T('"Keep smiling and try once more, just like Kanha!"', W / 2, 410, 18, '#ffd27a', 'center', { w: 600, sh: false });
+    goldText(_t('Try Again'), W / 2, 168, 52, { grad: REDGRAD });
+    TW(r.msg || _t('Do not lose heart.'), W / 2 - 300, 240, 600, 22, '#fff1d6', 'left', { w: 600, lh: 31 });
+    T(_t('"Keep smiling and try once more, just like Kanha!"'), W / 2, 410, 18, '#ffd27a', 'center', { w: 600, sh: false });
     const fails = SAVE.fails[S.chId] || 0, canSkip = fails >= 3;
-    if (button(W / 2 - 300, 520, 250, 60, 'Try Again', { theme: 'saffron', size: 22, key: ['Enter', 'Space'] })) CG.midgame(() => go(playChapter));
-    if (button(W / 2 - 34, 520, 180, 60, 'Skip Chapter', { theme: 'gold', size: 18, dis: !canSkip })) { skipChapter(); CG.midgame(() => go(nextChapter)); }
-    if (button(W / 2 + 162, 520, 140, 60, 'Chapters', { theme: 'dark', size: 18, key: 'Escape' })) go(() => { S.scene = 'map'; S.game = null; music('calm'); });
-    if (!canSkip) T('Skip unlocks after 3 tries (' + fails + ' / 3)', W / 2 + 56, 596, 13, 'rgba(255,220,190,.65)', 'center', { w: 600, sh: false });
+    if (button(W / 2 - 300, 520, 250, 60, _t('Try Again'), { theme: 'saffron', size: 22, key: ['Enter', 'Space'] })) CG.midgame(() => go(playChapter));
+    if (button(W / 2 - 34, 520, 180, 60, _t('Skip Chapter'), { theme: 'gold', size: 18, dis: !canSkip })) { skipChapter(); CG.midgame(() => go(nextChapter)); }
+    if (button(W / 2 + 162, 520, 140, 60, _t('Chapters'), { theme: 'dark', size: 18, key: 'Escape' })) go(() => { S.scene = 'map'; S.game = null; music('calm'); });
+    if (!canSkip) T(_t('Skip unlocks after 3 tries (') + fails + ' / 3)', W / 2 + 56, 596, 13, 'rgba(255,220,190,.65)', 'center', { w: 600, sh: false });
   }
   ctx.restore();
   wisdom(S.chId, r.win);
@@ -272,7 +273,7 @@ function wisdom(id, win) {
   const ap = clamp((S.t - .8) * 2, 0, 1); ctx.save(); ctx.globalAlpha = ap;
   glass(W / 2 - 470, 626, 940, 80, { r: 18, c1: 'rgba(60,30,8,.9)', c2: 'rgba(30,14,4,.9)' });
   if (sh) { T('🕉 ' + sh[0], W / 2, 654, 19, '#ffd27a', 'center', { w: 700, sh: false }); T(sh[1], W / 2, 684, 15, 'rgba(255,240,220,.85)', 'center', { w: 500, sh: false }); }
-  else { T('DID YOU KNOW?', W / 2 - 450, 646, 13, '#ffb347', 'left', { w: 800, sh: false }); TW(f, W / 2 - 450, 666, 900, 15, '#fff1d6', 'left', { w: 500, lh: 19 }); }
+  else { T(_t('DID YOU KNOW?'), W / 2 - 450, 646, 13, '#ffb347', 'left', { w: 800, sh: false }); TW(f, W / 2 - 450, 666, 900, 15, '#fff1d6', 'left', { w: 500, lh: 19 }); }
   ctx.restore();
 }
 
@@ -281,10 +282,10 @@ function drawCredits(dt) {
   S.credT += dt; drawBG('raas', CLOCK * 5, CLOCK);
   ctx.fillStyle = 'rgba(6,4,24,.35)'; ctx.fillRect(0, 0, W, H);
   for (let i = 0; i < 9; i++) drawLotus(100 + i * 135, 668 + (i % 2) * 10, 26, LOTUS_COL[i % 5]);
-  const lines = [['Jai Shri Krishna', 64, 'g'], ['', 20], ['Thank you for playing Krishna Leela', 26], ['', 16], ['The butter thief taught us joy.', 22], ['The cowherd taught us care for every creature.', 22], ['The flute player taught us love.', 22], ['The lifter of Govardhan taught us to shelter others.', 22], ['', 22], ['Inspired by the Bhagavata Purana', 18], ['Characters are artistic depictions, made with devotion.', 16]];
+  const lines = [[_t('Jai Shri Krishna'), 64, 'g'], ['', 20], [_t('Thank you for playing Krishna Leela'), 26], ['', 16], [_t('The butter thief taught us joy.'), 22], [_t('The cowherd taught us care for every creature.'), 22], [_t('The flute player taught us love.'), 22], [_t('The lifter of Govardhan taught us to shelter others.'), 22], ['', 22], [_t('Inspired by the Bhagavata Purana'), 18], [_t('Characters are artistic depictions, made with devotion.'), 16]];
   let y = 120;
   for (const [l, s, k] of lines) { if (k === 'g') goldText(l, W / 2, y, s); else if (l) T(l, W / 2, y, s, '#fff1d6', 'center', { w: 600, stroke: '#0a0418', sw: 4 }); y += s * 1.5; }
-  if (S.credT > 1.5 && button(W / 2 - 140, 560, 280, 56, 'Back to Title', { theme: 'saffron', size: 22, key: ['Enter', 'Escape'] })) go(() => { S.scene = 'title'; music('calm'); });
+  if (S.credT > 1.5 && button(W / 2 - 140, 560, 280, 56, _t('Back to Title'), { theme: 'saffron', size: 22, key: ['Enter', 'Escape'] })) go(() => { S.scene = 'title'; music('calm'); });
   if (Math.random() < dt * 3) petals(rand(100, W - 100), -10, 6);
 }
 

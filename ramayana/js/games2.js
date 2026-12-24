@@ -12,7 +12,7 @@ class Drop extends Base {
     super(ch); this.speed = 240; this.cam = 0; this.left = 7; this.need = 5; this.got = 0; this.orn = []; this.sx = 360;
     this.st = []; for (let i = 0; i < 6; i++) this.st.push({ x: 1150 + i * 1100 + (i % 2 ? 120 : -80), done: 0, a: new Actor(i === 2 ? 'hanuman' : i === 4 ? 'sugriva' : 'vanara', 0, 0, { s: .62, pose: 'idle', dir: -1 }) });
     this.sita = new Actor(ch.hero, 0, 0, { s: .62, pose: 'kneel', dir: 1 }); this.sOut = {}; this.rav = new Actor('ravana', 0, 0, { s: .62, pose: 'hold', dir: 1 }); this.throwT = -1;
-    this.endX = this.st[5].x + 700; this.banner('Leave a trail for Rama!');
+    this.endX = this.st[5].x + 700; this.banner(_t('Leave a trail for Rama!'));
   }
   hillY(x) { return 600 - 46 * Math.sin(x * .0042) - 22 * Math.sin(x * .011 + 1.3); }
   update(dt) {
@@ -27,14 +27,14 @@ class Drop extends Base {
     }
     for (const o of this.orn) {
       o.vy += 520 * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.rot += dt * 5;
-      for (const s of this.st) { if (s.done) continue; const top = this.hillY(s.x) - 100; if (Math.abs(o.x - s.x) < 62 && o.y > top && o.y < top + 90) { s.done = 1; o.dead = 1; this.got++; s.a.pose = 'victory'; sfx.good(); sparks(s.x - this.cam, top, 20); floatText('Caught! ' + this.got + ' / ' + this.need, s.x - this.cam, top - 50, '#ffe27a', 24); } }
-      if (!o.dead && o.y > this.hillY(o.x)) { o.dead = 1; floatText('Lost in the forest', o.x - this.cam, o.y - 30, '#ffb0a0', 18); sfx.tick(); }
+      for (const s of this.st) { if (s.done) continue; const top = this.hillY(s.x) - 100; if (Math.abs(o.x - s.x) < 62 && o.y > top && o.y < top + 90) { s.done = 1; o.dead = 1; this.got++; s.a.pose = 'victory'; sfx.good(); sparks(s.x - this.cam, top, 20); floatText(_t('Caught! ') + this.got + ' / ' + this.need, s.x - this.cam, top - 50, '#ffe27a', 24); } }
+      if (!o.dead && o.y > this.hillY(o.x)) { o.dead = 1; floatText(_t('Lost in the forest'), o.x - this.cam, o.y - 30, '#ffb0a0', 18); sfx.tick(); }
     }
     this.orn = this.orn.filter(o => !o.dead);
     for (const s of this.st) { s.a.x = s.x - this.cam; s.a.y = this.hillY(s.x); s.a.update(dt); if (!s.done && s.x - this.cam < this.sx - 120 && !s.missed) { s.missed = 1; s.a.pose = 'grieve'; } }
     if (this.got >= this.need && !this.res) this.finish(true, this.left >= 2 ? 3 : this.left >= 1 ? 2 : 1);
     if (!this.res && this.orn.length === 0 && (this.left + this.got < this.need || this.st.every(s => s.done || s.missed) || this.left === 0)) {
-      if (this.got < this.need && (this.left === 0 || this.st.filter(s => !s.done && !s.missed).length < this.need - this.got)) this.finish(false, 0, 'Not enough jewels reached the vanaras. Drop them a little earlier!');
+      if (this.got < this.need && (this.left === 0 || this.st.filter(s => !s.done && !s.missed).length < this.need - this.got)) this.finish(false, 0, _t('Not enough jewels reached the vanaras. Drop them a little earlier!'));
     }
   }
   draw() {
@@ -47,7 +47,7 @@ class Drop extends Base {
     for (const s of this.st) { const x = s.x - this.cam; if (x < -80 || x > W + 80) continue; s.a.draw(); if (!s.done && !s.missed) { const p = .5 + .5 * Math.sin(this.t * 5); ctx.save(); ctx.strokeStyle = `rgba(255,230,120,${.4 + p * .4})`; ctx.lineWidth = 3; circ(x, this.hillY(s.x) - 100, 34 + p * 4); ctx.stroke(); ctx.restore(); } }
     // tutorial hint on first station
     const s0 = this.st.find(s => !s.done && !s.missed);
-    if (s0 && this.got < 2) { const fall = Math.sqrt(2 * Math.max(40, this.hillY(s0.x) - 100 - (this.cy - 60)) / 520), ahead = s0.x - this.cam - this.sx + 30; if (Math.abs(ahead - fall * this.speed) < 60) T('DROP NOW!', this.sx, 330, 30, '#ffe27a', 'center', { w: 800, stroke: '#2a0806', sw: 6 }); }
+    if (s0 && this.got < 2) { const fall = Math.sqrt(2 * Math.max(40, this.hillY(s0.x) - 100 - (this.cy - 60)) / 520), ahead = s0.x - this.cam - this.sx + 30; if (Math.abs(ahead - fall * this.speed) < 60) T(_t('DROP NOW!'), this.sx, 330, 30, '#ffe27a', 'center', { w: 800, stroke: '#2a0806', sw: 6 }); }
     // chariot
     ctx.save(); ctx.translate(this.sx, this.cy + 34); ctx.scale(.62, .62);
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ell(0, 70, 200, 40); ctx.fillStyle = 'rgba(255,200,140,.18)'; ctx.fill(); ctx.restore();
@@ -55,9 +55,9 @@ class Drop extends Base {
     this.sita.draw({ out: this.sOut }); this.rav.draw();
     ctx.save(); ctx.translate(this.sx, this.cy + 34); ctx.scale(.62, .62); drawChariot(0, 0, this.t); ctx.restore();
     for (const o of this.orn) ornament(o.x - this.cam, o.y, o.k, o.rot);
-    hudPill(140, 92, '💎 Jewels left: ' + this.left, this.left <= 1 ? '#ff9a8a' : '#fff1d6', 220);
-    progressHUD('Vanaras reached ' + this.got + ' / ' + this.need, this.got / this.need, '#ffd23f');
-    if (this.t < 6 && !this.res) T(TOUCH ? 'TAP to drop a jewel. Jewels fall forward as you fly!' : 'Click / SPACE to drop a jewel. Drop early: jewels fall as you fly!', W / 2, H - 22, 18, '#fff1d6', 'center', { w: 700, stroke: '#2a0806', sw: 4 });
+    hudPill(140, 92, _t('💎 Jewels left: ') + this.left, this.left <= 1 ? '#ff9a8a' : '#fff1d6', 220);
+    progressHUD(_t('Vanaras reached ') + this.got + ' / ' + this.need, this.got / this.need, '#ffd23f');
+    if (this.t < 6 && !this.res) T(TOUCH ? _t('TAP to drop a jewel. Jewels fall forward as you fly!') : _t('Click / SPACE to drop a jewel. Drop early: jewels fall as you fly!'), W / 2, H - 22, 18, '#fff1d6', 'center', { w: 700, stroke: '#2a0806', sw: 4 });
     this.drawBanners();
   }
 }
@@ -82,13 +82,13 @@ class Trace extends Base {
     this.idx = 0; this.pen = null; this.drawing = false; this.timeLeft = 40; this.hearts = this.maxHearts = 4;
     this.wisps = [0, 2.1, 4.2].map((a, k) => ({ a, k, sp: .32 + k * .05, pop: 0 }));
     this.lak = new Actor(ch.hero, this.pts[0][0] - 58, this.pts[0][1] - 6, { s: .84, pose: 'point' }); this.lak.weapon = 'bow';
-    this.loseMsg = 'The illusions broke your focus. Trace slowly and carefully!'; this.banner('Draw the protective line!');
+    this.loseMsg = _t('The illusions broke your focus. Trace slowly and carefully!'); this.banner(_t('Draw the protective line!'));
   }
   nearestD(x, y) { let m = 1e9; for (const p of this.pts) m = Math.min(m, dist(x, y, p[0], p[1])); return m; }
   slip(msg) { this.drawing = false; this.kbPen = null; this.hurt(1, this.pen ? this.pen[0] : 640, this.pen ? this.pen[1] : 500); floatText(msg, this.pen ? this.pen[0] : 640, (this.pen ? this.pen[1] : 500) - 60, '#ff9a8a', 24); }
   update(dt) {
     this.tickBase(dt); this.lak.update(dt); if (this.res) return;
-    this.timeLeft -= dt; if (this.timeLeft <= 0) { this.finish(false, 0, 'Time ran out. Be quicker, Lakshmana!'); return; }
+    this.timeLeft -= dt; if (this.timeLeft <= 0) { this.finish(false, 0, _t('Time ran out. Be quicker, Lakshmana!')); return; }
     const cur = this.pts[this.idx];
     const kx = (kd('ArrowRight', 'KeyD') ? 1 : 0) - (kd('ArrowLeft', 'KeyA') ? 1 : 0), ky = (kd('ArrowDown', 'KeyS') ? 1 : 0) - (kd('ArrowUp', 'KeyW') ? 1 : 0);
     let prev = this.pen ? this.pen.slice() : null;
@@ -99,9 +99,9 @@ class Trace extends Base {
     } else { if (this.drawing && !this.kbPen) this.drawing = false; if (this.kbPen && !(kx || ky)) { this.drawing = false; this.kbPen = null; } if (!IN.down) this.pen = this.pen && this.drawing ? this.pen : null; }
     if (this.drawing && this.pen) {
       for (let j = this.idx + 1; j <= Math.min(this.N, this.idx + 4); j++) if (dist(this.pen[0], this.pen[1], this.pts[j][0], this.pts[j][1]) < 42) { this.idx = j; if (j % 4 === 0) { tone(440 + j * 9, .12, 'sine', .04); } sparks(this.pts[j][0], this.pts[j][1], 3, ['#fff3b0', '#ff9f1c']); }
-      if (this.nearestD(this.pen[0], this.pen[1]) > 62) this.slip('The line wavers!');
-      for (const w of this.wisps) { const p = this.wispPos(w); if (!w.pop && this.pen && dist(p[0], p[1], this.pen[0], this.pen[1]) < 34) { w.pop = 1.5; sfx.bad(); burst(p[0], p[1], 16, { k: 'puff', c: ['#9a5fe0', '#5a2a8a'], smin: 30, smax: 160, rmin: 4, rmax: 10 }); this.slip('An illusion!'); } }
-      if (this.idx >= this.N) { this.banner('The line blazes with power!'); petals(640, 420, 40); sfx.conch(); this.finish(true, this.hearts >= 4 ? 3 : this.hearts >= 3 ? 2 : 1); }
+      if (this.nearestD(this.pen[0], this.pen[1]) > 62) this.slip(_t('The line wavers!'));
+      for (const w of this.wisps) { const p = this.wispPos(w); if (!w.pop && this.pen && dist(p[0], p[1], this.pen[0], this.pen[1]) < 34) { w.pop = 1.5; sfx.bad(); burst(p[0], p[1], 16, { k: 'puff', c: ['#9a5fe0', '#5a2a8a'], smin: 30, smax: 160, rmin: 4, rmax: 10 }); this.slip(_t('An illusion!')); } }
+      if (this.idx >= this.N) { this.banner(_t('The line blazes with power!')); petals(640, 420, 40); sfx.conch(); this.finish(true, this.hearts >= 4 ? 3 : this.hearts >= 3 ? 2 : 1); }
     }
     for (const w of this.wisps) { w.a += w.sp * dt; if (w.pop) w.pop = Math.max(0, w.pop - dt); }
     // Lakshmana walks with the pen
@@ -128,12 +128,12 @@ class Trace extends Base {
     hut(640, 566, 1.7);
     if (!lakBehind) this.lak.draw();
     this.drawPath(false);
-    const cur = this.pts[Math.min(this.idx, this.N)]; if (!this.res) { const p = .5 + .5 * Math.sin(this.t * 6); ctx.save(); ctx.globalCompositeOperation = 'lighter'; circ(cur[0], cur[1], 16 + p * 8); ctx.fillStyle = `rgba(255,220,120,${.35 + p * .3})`; ctx.fill(); ctx.restore(); if (!this.drawing) T(TOUCH ? 'Touch here & trace' : 'Press here & trace', cur[0], cur[1] + 36, 17, '#ffe9b8', 'center', { w: 800, stroke: '#2a0806', sw: 4 }); }
+    const cur = this.pts[Math.min(this.idx, this.N)]; if (!this.res) { const p = .5 + .5 * Math.sin(this.t * 6); ctx.save(); ctx.globalCompositeOperation = 'lighter'; circ(cur[0], cur[1], 16 + p * 8); ctx.fillStyle = `rgba(255,220,120,${.35 + p * .3})`; ctx.fill(); ctx.restore(); if (!this.drawing) T(TOUCH ? _t('Touch here & trace') : _t('Press here & trace'), cur[0], cur[1] + 36, 17, '#ffe9b8', 'center', { w: 800, stroke: '#2a0806', sw: 4 }); }
     for (const w of this.wisps) { if (w.pop) continue; const [x, y] = this.wispPos(w); ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 4; i++) { circ(x + Math.sin(this.t * 5 + i) * 6, y + Math.cos(this.t * 4 + i) * 6 - i * 5, 16 - i * 3); ctx.fillStyle = `rgba(170,90,255,${.3 - i * .05})`; ctx.fill(); } ctx.restore(); circ(x - 4, y - 4, 2.2); ctx.fillStyle = '#fff'; ctx.fill(); circ(x + 4, y - 4, 2.2); ctx.fill(); }
     if (this.drawing && this.pen) { sparks(this.pen[0], this.pen[1], 1, ['#fff3b0', '#ff9f1c']); }
-    this.drawHearts(); progressHUD('Protective line', this.idx / this.N, '#ff9f1c');
+    this.drawHearts(); progressHUD(_t('Protective line'), this.idx / this.N, '#ff9f1c');
     hudPill(110, 126, '⏱ ' + Math.ceil(this.timeLeft) + 's', this.timeLeft < 10 ? '#ff9a8a' : '#fff1d6', 120);
-    if (this.t < 6 && !this.res) T(TOUCH ? 'Keep your finger on the path. Avoid purple illusions.' : 'Hold the mouse and follow the path (or use arrow keys). Avoid purple illusions.', W / 2, H - 22, 17, '#fff1d6', 'center', { w: 700, stroke: '#2a0806', sw: 4 });
+    if (this.t < 6 && !this.res) T(TOUCH ? _t('Keep your finger on the path. Avoid purple illusions.') : _t('Hold the mouse and follow the path (or use arrow keys). Avoid purple illusions.'), W / 2, H - 22, 17, '#fff1d6', 'center', { w: 700, stroke: '#2a0806', sw: 4 });
     this.drawBanners();
   }
 }
@@ -155,13 +155,13 @@ class Brawl extends Base {
       this.arms = [0, 1].map(i => ({ i, hp: 7, st: 'idle', t: 0, sx: this.kx - (i ? 40 : 110), sy: GROUND - (i ? 330 : 300), hx: 0, hy: 0, tx: 0, ty: 0, low: true, cut: 0 }));
       this.arms.forEach(a => { a.hx = a.sx - 110; a.hy = a.sy + 140; });
       this.rama = new Actor('rama', 80, GROUND - 6, { s: .95, pose: 'bow' }); this.rama.weapon = 'bow'; this.rama.aim = .3; this.ramaT = 4; this.ramaArrows = [];
-      this.banner('Strike Kabandha\'s arms!');
+      this.banner(_t('Strike Kabandha\'s arms!'));
     }
-    this.loseMsg = 'You were overwhelmed. Rise again, warrior!';
+    this.loseMsg = _t('You were overwhelmed. Rise again, warrior!');
   }
   nextWave() {
-    if (this.wave < this.waves.length) { const n = this.waves[this.wave]; this.wave++; for (let i = 0; i < n; i++) this.queue.push({ side: i % 2 ? 1 : -1, id: pick(['rakshasa', 'rakshasa2', 'rakshasa3']) }); this.spawnT = .8; this.banner('Wave ' + this.wave + ' of ' + this.waves.length, 'red'); }
-    else if (!this.bossOn) { this.bossOn = true; this.queue.push({ side: 1, id: 'akshaya', boss: 1 }); this.spawnT = 1.2; this.banner('Prince Akshaya Kumara!', 'red', 2.6); sfx.roar(); }
+    if (this.wave < this.waves.length) { const n = this.waves[this.wave]; this.wave++; for (let i = 0; i < n; i++) this.queue.push({ side: i % 2 ? 1 : -1, id: pick(['rakshasa', 'rakshasa2', 'rakshasa3']) }); this.spawnT = .8; this.banner(_t('Wave ') + this.wave + _t(' of ') + this.waves.length, 'red'); }
+    else if (!this.bossOn) { this.bossOn = true; this.queue.push({ side: 1, id: 'akshaya', boss: 1 }); this.spawnT = 1.2; this.banner(_t('Prince Akshaya Kumara!'), 'red', 2.6); sfx.roar(); }
   }
   spawn(q) {
     const x = q.side > 0 ? W + 60 : -60, a = new Actor(q.id, x, GROUND, { s: q.boss ? 1.12 : 1, pose: 'walk', dir: -q.side });
@@ -173,8 +173,8 @@ class Brawl extends Base {
     for (const e of this.en) {
       if (e.dead || Math.abs(e.x - hx) > 82 || Math.abs(GROUND - this.p.y) > 120) continue;
       e.hp -= dmg; e.hits = (e.hits || 0) + 1; if (!e.boss || e.hits % 3 === 0) { e.stun = e.boss ? .3 : .42; e.vx = this.p.dir * (e.boss ? 300 : 440); } e.a.flash = .25; if (e.stun > 0) e.st = 'walk'; any = true;
-      sparks(e.x, GROUND - 120, 10); floatText(e.hp > 0 ? '-' + dmg : 'Defeated!', e.x, GROUND - 230, '#ffe27a', 22);
-      if (e.hp <= 0) { e.dead = 0.001; e.a.pose = 'hurt'; sfx.thud(); if (e.boss) { this.banner('Akshaya Kumara falls!'); } }
+      sparks(e.x, GROUND - 120, 10); floatText(e.hp > 0 ? '-' + dmg : _t('Defeated!'), e.x, GROUND - 230, '#ffe27a', 22);
+      if (e.hp <= 0) { e.dead = 0.001; e.a.pose = 'hurt'; sfx.thud(); if (e.boss) { this.banner(_t('Akshaya Kumara falls!')); } }
     }
     if (this.mode === 'kabandha') {
       for (const a of this.arms) {
@@ -182,13 +182,13 @@ class Brawl extends Base {
         const d = segDist(hx, hy, a.sx, a.sy, a.hx, a.hy), d2 = segDist(hx, GROUND - 40, a.sx, a.sy, a.hx, a.hy);
         if (Math.min(d, d2) < 70) { this.armHit(a, 1); any = true; }
       }
-      if (!any && hx > this.kx - 170) { floatText('Strike the arms!', hx, hy - 40, '#ffd0a0', 20); }
+      if (!any && hx > this.kx - 170) { floatText(_t('Strike the arms!'), hx, hy - 40, '#ffd0a0', 20); }
     }
     if (any) { sfx.hit(); FX.shake = Math.max(FX.shake, .15); }
   }
   armHit(a, d) {
     a.hp -= d; sparks(a.hx, a.hy, 10, ['#ffffff', '#ffd23f']); floatText('-' + d, a.hx, a.hy - 30, '#ffe27a', 22);
-    if (a.hp <= 0 && !a.cut) { a.cut = 1; this.fallen.push({ sx: a.hx + 120, sy: GROUND - 20, hx: a.hx, hy: GROUND - 10, t: 0 }); sfx.thud(); FX.shake = .5; sfx.roar(); this.banner(this.arms.every(x => x.cut) ? 'Kabandha is defeated!' : 'An arm is severed!'); }
+    if (a.hp <= 0 && !a.cut) { a.cut = 1; this.fallen.push({ sx: a.hx + 120, sy: GROUND - 20, hx: a.hx, hy: GROUND - 10, t: 0 }); sfx.thud(); FX.shake = .5; sfx.roar(); this.banner(this.arms.every(x => x.cut) ? _t('Kabandha is defeated!') : _t('An arm is severed!')); }
   }
   update(dt) {
     this.tickBase(dt); const p = this.p, me = this.me;
@@ -254,7 +254,7 @@ class Brawl extends Base {
       else if (a.st === 'lunge') {
         const k = ease.out(a.t / .26); a.hx = lerp(a.fx, a.tx, k); a.hy = lerp(a.fy, a.ty, k);
         if (a.t >= .26) { a.st = 'rest'; a.t = 0; FX.shake = .3; sfx.thud(); burst(a.tx, GROUND, 10, { k: 'puff', c: ['#7a6a4a', '#5a4a3a'], up: -100, smin: 40, smax: 180, rmin: 6, rmax: 12 });
-          const near = Math.abs(p.x - a.tx) < 80; if (near && (!a.low || p.y > GROUND - 55)) { if (this.hurt(1, p.x, p.y - 100)) { p.x = clamp(p.x - 120, 40, 2000); floatText(a.low ? 'Jump over the sweep!' : 'Kabandha grabs you!', p.x, p.y - 220, '#ffb0a0', 22); } } }
+          const near = Math.abs(p.x - a.tx) < 80; if (near && (!a.low || p.y > GROUND - 55)) { if (this.hurt(1, p.x, p.y - 100)) { p.x = clamp(p.x - 120, 40, 2000); floatText(a.low ? _t('Jump over the sweep!') : _t('Kabandha grabs you!'), p.x, p.y - 220, '#ffb0a0', 22); } } }
       }
       else if (a.st === 'rest') { if (a.t >= 1.5) { a.st = 'retract'; a.t = 0; } }
       else if (a.st === 'retract') { a.hx += (rx - a.hx) * (1 - Math.exp(-dt * 6)); a.hy += (ry - a.hy) * (1 - Math.exp(-dt * 6)); if (a.t > .5) a.st = 'idle'; }
@@ -273,18 +273,18 @@ class Brawl extends Base {
       this.rama.draw();
       for (const f of this.fallen) { ctx.save(); ctx.globalAlpha = clamp(2.5 - f.t * .5, 0, 1); limb([[f.sx, f.sy], [f.hx, f.hy]], 34, 26, '#4a5a3a', '#1a2210'); ctx.restore(); }
       drawKabandha(this.kx, GROUND, 1, this.t, this.arms, { free: this.free });
-      for (const a of this.arms) if (a.st === 'tele') { const p = .5 + .5 * Math.sin(this.t * 20); ctx.save(); ctx.globalAlpha = .5 + p * .4; ell(a.tx, GROUND + 8, 80, 16); ctx.strokeStyle = '#ff3d3d'; ctx.lineWidth = 4; ctx.stroke(); T(a.low ? 'JUMP!' : 'MOVE AWAY!', a.tx, GROUND - (a.low ? 60 : 260), 26, '#ff8a7a', 'center', { w: 800, stroke: '#2a0806', sw: 5 }); ctx.restore(); }
-        else if (a.st === 'rest' && !a.cut) T('STRIKE!', a.hx + 40, a.hy - 50, 22, '#ffe27a', 'center', { w: 800, stroke: '#2a0806', sw: 5 });
+      for (const a of this.arms) if (a.st === 'tele') { const p = .5 + .5 * Math.sin(this.t * 20); ctx.save(); ctx.globalAlpha = .5 + p * .4; ell(a.tx, GROUND + 8, 80, 16); ctx.strokeStyle = '#ff3d3d'; ctx.lineWidth = 4; ctx.stroke(); T(a.low ? _t('JUMP!') : _t('MOVE AWAY!'), a.tx, GROUND - (a.low ? 60 : 260), 26, '#ff8a7a', 'center', { w: 800, stroke: '#2a0806', sw: 5 }); ctx.restore(); }
+        else if (a.st === 'rest' && !a.cut) T(_t('STRIKE!'), a.hx + 40, a.hy - 50, 22, '#ffe27a', 'center', { w: 800, stroke: '#2a0806', sw: 5 });
       this.ramaArrows.forEach(r => r.a.draw());
     }
     for (const e of this.en) { e.a.draw(); if (!e.dead && e.st === 'wind') T('!', e.x, GROUND - 250 * e.a.s, 34, '#ff4a3d', 'center', { w: 900, stroke: '#2a0806', sw: 5 }); if (!e.dead && (e.hp < e.max || e.boss)) bar(e.x - 34, GROUND - 255 * e.a.s, 68, 8, e.hp / e.max, e.boss ? '#ff8a1f' : '#ff4a3d'); }
     this.me.draw();
     if (this.p.swing >= .35 && this.p.swing < .6) { const [hx, hy] = this.hitPoint(); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(255,240,190,.6)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(this.p.x, this.p.y - 120, 95, this.p.dir > 0 ? -1.4 : Math.PI - .2, this.p.dir > 0 ? .2 : Math.PI + 1.4); ctx.stroke(); ctx.restore(); void hx; void hy; }
     this.drawHearts();
-    if (this.mode === 'kabandha') { const hp = this.arms.reduce((s, a) => s + Math.max(0, a.hp), 0); progressHUD('Kabandha\'s arms', hp / 14, '#7ab04a'); }
-    else { const boss = this.en.find(e => e.boss && !e.dead); if (boss) progressHUD('Akshaya Kumara', boss.hp / boss.max, '#ff8a1f'); else progressHUD('Wave ' + this.wave + ' / ' + this.waves.length, (this.wave - 1 + (1 - (this.en.filter(e => !e.dead).length + this.queue.length) / this.waves[this.wave - 1])) / this.waves.length, '#ff4a3d'); }
+    if (this.mode === 'kabandha') { const hp = this.arms.reduce((s, a) => s + Math.max(0, a.hp), 0); progressHUD(_t('Kabandha\'s arms'), hp / 14, '#7ab04a'); }
+    else { const boss = this.en.find(e => e.boss && !e.dead); if (boss) progressHUD(_t('Akshaya Kumara'), boss.hp / boss.max, '#ff8a1f'); else progressHUD(_t('Wave ') + this.wave + ' / ' + this.waves.length, (this.wave - 1 + (1 - (this.en.filter(e => !e.dead).length + this.queue.length) / this.waves[this.wave - 1])) / this.waves.length, '#ff4a3d'); }
     padDraw(BRAWL_PAD);
-    if (this.t < 7 && !this.res && !TOUCH) T('← → move · W / ↑ / Space jump · Click / J strike', W / 2, H - 22, 18, '#fff1d6', 'center', { w: 700, stroke: '#2a0806', sw: 4 });
+    if (this.t < 7 && !this.res && !TOUCH) T(_t('← → move · W / ↑ / Space jump · Click / J strike'), W / 2, H - 22, 18, '#fff1d6', 'center', { w: 700, stroke: '#2a0806', sw: 4 });
     this.drawBanners();
   }
 }
@@ -322,13 +322,13 @@ ENGINES.brawl = ch => new Brawl(ch);
 /* ======================================================
    FLIGHT: the great leap / the Sanjeevani mountain
    ====================================================== */
-const FLY_PAD = [{ k: 'S', x: 1160, y: 620, r: 58, label: 'SHRINK' }];
+const FLY_PAD = [{ k: 'S', x: 1160, y: 620, r: 58, label: _t('SHRINK') }];
 class Flight extends Base {
   constructor(ch) {
     super(ch); this.mode = ch.cfg.mode; this.len = ch.cfg.len || 9000; this.dist = 0; this.speed = this.mode === 'leap' ? 430 : 380; this.px = 260; this.py = 330; this.sc = 1; this.hearts = this.maxHearts = 4; this.orbs = 0;
     this.me = new Actor(ch.hero, 0, 0, { s: .85, pose: this.mode === 'leap' ? 'fly' : 'carry' }); if (this.mode !== 'leap') this.me.weapon = null; this.out = {};
-    this.obs = []; this.gen(); this.loseMsg = this.mode === 'leap' ? 'The ocean defeated you this time. Fly again, son of the Wind!' : 'The storm was too strong. Try again before the dawn!';
-    this.banner(this.mode === 'leap' ? 'Leap to Lanka!' : 'Reach Lanka before sunrise!');
+    this.obs = []; this.gen(); this.loseMsg = this.mode === 'leap' ? _t('The ocean defeated you this time. Fly again, son of the Wind!') : _t('The storm was too strong. Try again before the dawn!');
+    this.banner(this.mode === 'leap' ? _t('Leap to Lanka!') : _t('Reach Lanka before sunrise!'));
   }
   gen() {
     const L = this.len, sp = [];
@@ -353,8 +353,8 @@ class Flight extends Base {
     // Simhika's pull
     const wx = this.dist + this.px, sim = this.obs.find(o => o.t === 'simhika');
     this.pull = sim && wx > sim.x && wx < sim.x2 ? 1 : 0;
-    if (this.pull) { this.py += 300 * dt; if (!this.simMsg) { this.simMsg = 1; this.banner('Simhika pulls your shadow! Fly UP!', 'red'); sfx.roar(); } if (this.py > 585) { if (this.hurt(1, this.px, this.py)) this.py = 470; } }
-    if (sim && wx > sim.x2 && !this.simDone) { this.simDone = 1; this.banner('Hanuman defeats Simhika!'); FX.flash = .4; FX.fcol = '#fff3b0'; sfx.thud(); }
+    if (this.pull) { this.py += 300 * dt; if (!this.simMsg) { this.simMsg = 1; this.banner(_t('Simhika pulls your shadow! Fly UP!'), 'red'); sfx.roar(); } if (this.py > 585) { if (this.hurt(1, this.px, this.py)) this.py = 470; } }
+    if (sim && wx > sim.x2 && !this.simDone) { this.simDone = 1; this.banner(_t('Hanuman defeats Simhika!')); FX.flash = .4; FX.fcol = '#fff3b0'; sfx.thud(); }
     this.py = clamp(this.py, 70, 640);
     const sc_ = .85 * this.sc; this.me.s = sc_; this.me.x = this.px; this.me.y = this.py + 96 * sc_ * 1.08; this.me.update(dt);
     // obstacles
@@ -368,16 +368,16 @@ class Flight extends Base {
       else if (o.t === 'makara') { const p = ((T_ * .55 + o.ph) % 1.7) / 1.3; if (p < 1) { const mx = sx + (p - .5) * 300, my = 650 - Math.sin(p * Math.PI) * o.h; hit = hitC(mx, my, 36); } }
       else if (o.t === 'peak') { const w = o.h * 1.1; hit = C.some(([x, y, rr_]) => y + rr_ > H - o.h + Math.abs(x - sx) * (2 * o.h / w) && Math.abs(x - sx) < w / 2 + rr_); }
       else if (o.t === 'orb') { if (!o.got && hitC(sx, o.y, 22)) { o.got = 1; this.orbs++; sfx.chime(); sparks(sx, o.y, 14); floatText('राम', sx, o.y - 30, '#ffe27a', 26); } continue; }
-      else if (o.t === 'mainaka') { if (!o.got && hitC(sx, 430, 110)) { o.got = 1; this.hearts = Math.min(this.maxHearts, this.hearts + 1); this.banner('Mainaka mountain offers rest! +1 ❤'); sfx.good(); sparks(sx, 400, 30); } continue; }
+      else if (o.t === 'mainaka') { if (!o.got && hitC(sx, 430, 110)) { o.got = 1; this.hearts = Math.min(this.maxHearts, this.hearts + 1); this.banner(_t('Mainaka mountain offers rest! +1 ❤')); sfx.good(); sparks(sx, 400, 30); } continue; }
       else if (o.t === 'surasa') {
-        if (!o.warn && sx < W + 200) { o.warn = 1; this.banner('Surasa blocks the way! HOLD to shrink!', 'red', 2.6); sfx.roar(); }
+        if (!o.warn && sx < W + 200) { o.warn = 1; this.banner(_t('Surasa blocks the way! HOLD to shrink!'), 'red', 2.6); sfx.roar(); }
         const inX = C.some(([x, y, rr_]) => Math.abs(x - sx) < 120 + rr_);
         if (inX) { const tiny = this.sc < .55, inGap = Math.abs(this.py - o.gy) < 52 - 34 * this.sc; if (!(tiny && inGap)) { hit = true; o.fail = 1; } }
-        if (sx < this.px - 160 && !o.passed) { o.passed = 1; if (!o.fail) { this.banner('Surasa is pleased and blesses you!'); petals(this.px, this.py, 30); sfx.good(); } }
+        if (sx < this.px - 160 && !o.passed) { o.passed = 1; if (!o.fail) { this.banner(_t('Surasa is pleased and blesses you!')); petals(this.px, this.py, 30); sfx.good(); } }
       }
       if (hit && this.hurt(1, this.px, this.py)) this.me.flash = .3;
     }
-    if (this.dist >= this.len && !this.res) { this.banner(this.mode === 'leap' ? 'Lanka at last!' : 'The Sanjeevani reaches Lanka!'); this.finish(true, this.hearts >= 4 ? 3 : this.hearts >= 2 ? 2 : 1); }
+    if (this.dist >= this.len && !this.res) { this.banner(this.mode === 'leap' ? _t('Lanka at last!') : _t('The Sanjeevani reaches Lanka!')); this.finish(true, this.hearts >= 4 ? 3 : this.hearts >= 2 ? 2 : 1); }
   }
   draw() {
     const leap = this.mode === 'leap', f = clamp(this.dist / this.len, 0, 1);
@@ -401,10 +401,10 @@ class Flight extends Base {
     const gx = this.len - this.dist + this.px + 200; if (gx < W + 400) { ctx.save(); ctx.translate(gx + 200, leap ? 520 : 600); if (leap) lankaIsle(this.t); else { ctx.scale(.8, .8); lankaIsle(this.t); } ctx.restore(); }
     this.me.draw({ out: this.out, glow: this.sc < .6 ? '#ffd23f' : null });
     if (!leap && this.out.hF) drawMountain(this.out.hF[0] + 4, this.out.hF[1] - 6, .78, this.t);
-    this.drawHearts(); progressHUD(leap ? 'Distance to Lanka' : 'Night is passing...', f, leap ? '#7ac8ff' : '#ffb060');
-    if (!leap) hudPill(W / 2, 92, '✨ राम orbs: ' + this.orbs);
+    this.drawHearts(); progressHUD(leap ? _t('Distance to Lanka') : _t('Night is passing...'), f, leap ? '#7ac8ff' : '#ffb060');
+    if (!leap) hudPill(W / 2, 92, _t('✨ राम orbs: ') + this.orbs);
     padDraw(leap ? FLY_PAD : []);
-    if (this.t < 7 && !this.res) T(TOUCH ? (leap ? 'Drag to fly up & down · hold SHRINK to become tiny' : 'Drag to fly up & down') : (leap ? 'Move the mouse (or ↑ ↓) · hold mouse / SPACE to shrink' : 'Move the mouse (or ↑ ↓) to fly'), W / 2, H - 22, 18, '#fff1d6', 'center', { w: 700, stroke: '#2a0806', sw: 4 });
+    if (this.t < 7 && !this.res) T(TOUCH ? (leap ? _t('Drag to fly up & down · hold SHRINK to become tiny') : _t('Drag to fly up & down')) : (leap ? _t('Move the mouse (or ↑ ↓) · hold mouse / SPACE to shrink') : _t('Move the mouse (or ↑ ↓) to fly')), W / 2, H - 22, 18, '#fff1d6', 'center', { w: 700, stroke: '#2a0806', sw: 4 });
     this.drawBanners();
   }
 }
@@ -442,7 +442,7 @@ class Stealth extends Base {
     this.covers = [460, 860, 1300, 1720, 2150, 2560, 2980, 3420, 3860, 4240].map((x, i) => ({ x, w: i % 3 === 1 ? 130 : 96, kind: i % 3 === 1 ? 'urn' : 'pillar' }));
     const G = (x, dir, o = {}) => Object.assign({ x, dir, t: 0, turnT: rand(2.4, 3.4), warn: 0, len: 340, patrol: null, a: new Actor('guard', x, GROUND, { s: .95, pose: 'idle', dir }) }, o);
     this.guards = [G(1050, -1), G(1560, -1, { patrol: [1420, 1980] }), G(2350, -1), G(2780, 1, { patrol: [2640, 3220] }), G(3640, -1), G(4060, -1, { len: 300 })];
-    this.loseMsg = 'Too many guards spotted you. Move only when the lanterns look away!'; this.banner('Find Sita, unseen.');
+    this.loseMsg = _t('Too many guards spotted you. Move only when the lanterns look away!'); this.banner(_t('Find Sita, unseen.'));
   }
   hidden() { return this.covers.some(c => Math.abs(this.hx - c.x) < c.w / 2 - 6); }
   inCone(g, x) { const dx = (x - g.x) * g.dir; if (dx < -14) return false; if (dx < 46) return true; if (dx > g.len) return false; const ey = GROUND - 140, ang = Math.atan2(GROUND - 26 - ey, dx); return ang > .04 && ang < 1.2; }
@@ -468,8 +468,8 @@ class Stealth extends Base {
       if (g.sees) seen = true;
     }
     this.det = seen ? this.det + dt * 1.7 : Math.max(0, this.det - dt * .7);
-    if (this.det >= 1 && !this.res) { this.det = 0; sfx.bell(); this.banner('Spotted! Back to the shadows...', 'red'); this.caught++; if (this.hurt(1, this.hx - this.cam, GROUND - 40)) { this.hx = this.check - 70 > 60 ? this.check - 70 : 120; this.respawn = .8; } }
-    if (this.hx >= this.LEN - 60 && !this.res) { this.banner('Ashoka Vatika!'); this.finish(true, this.hearts >= 3 ? 3 : this.hearts >= 2 ? 2 : 1); }
+    if (this.det >= 1 && !this.res) { this.det = 0; sfx.bell(); this.banner(_t('Spotted! Back to the shadows...'), 'red'); this.caught++; if (this.hurt(1, this.hx - this.cam, GROUND - 40)) { this.hx = this.check - 70 > 60 ? this.check - 70 : 120; this.respawn = .8; } }
+    if (this.hx >= this.LEN - 60 && !this.res) { this.banner(_t('Ashoka Vatika!')); this.finish(true, this.hearts >= 3 ? 3 : this.hearts >= 2 ? 2 : 1); }
   }
   draw() {
     drawBG('lanka', this.cam * .6, this.t);
@@ -480,7 +480,7 @@ class Stealth extends Base {
     ctx.fillStyle = lg(0, GROUND, 0, H, ['#3a2a2a', '#1a1010']); ctx.fillRect(this.cam - 10, GROUND, W + 20, H - GROUND);
     ctx.strokeStyle = 'rgba(255,220,150,.08)'; for (let k = Math.floor(this.cam / 60); k <= (this.cam + W) / 60; k++) { ctx.beginPath(); ctx.moveTo(k * 60, GROUND); ctx.lineTo(k * 60 - 30, H); ctx.stroke(); }
     // Ashoka grove at the end
-    ctx.save(); ctx.translate(this.LEN, 0); for (let i = 0; i < 4; i++) treeBlob(40 + i * 90, GROUND, 70, '#123a1a'); for (let i = 0; i < 40; i++) { circ(20 + (i * 37) % 340, GROUND - 60 - (i * 53) % 120, 3); ctx.fillStyle = '#ff4a3a'; ctx.fill(); } T('Ashoka Vatika', 160, GROUND - 210, 24, '#ffe27a', 'center', { w: 800, f: FH, stroke: '#1a0806', sw: 5 }); ctx.restore();
+    ctx.save(); ctx.translate(this.LEN, 0); for (let i = 0; i < 4; i++) treeBlob(40 + i * 90, GROUND, 70, '#123a1a'); for (let i = 0; i < 40; i++) { circ(20 + (i * 37) % 340, GROUND - 60 - (i * 53) % 120, 3); ctx.fillStyle = '#ff4a3a'; ctx.fill(); } T(_t('Ashoka Vatika'), 160, GROUND - 210, 24, '#ffe27a', 'center', { w: 800, f: FH, stroke: '#1a0806', sw: 5 }); ctx.restore();
     // cones
     for (const g of this.guards) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const ex = g.x + g.dir * 14, ey = GROUND - 140; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex + g.dir * g.len * Math.cos(.04), ey + g.len * Math.sin(.04)); ctx.lineTo(ex + g.dir * Math.min(g.len, 140 / Math.tan(1.2) + 30), GROUND); ctx.lineTo(ex + g.dir * Math.min(g.len, 140 / Math.tan(.04)), GROUND); ctx.closePath(); ctx.fillStyle = lg(ex, 0, ex + g.dir * g.len, 0, [g.sees ? 'rgba(255,80,50,.45)' : 'rgba(255,220,120,.32)', 'rgba(255,200,80,0)']); ctx.fill(); circ(ex + g.dir * 10, ey + 20, 10); ctx.fillStyle = 'rgba(255,220,120,.8)'; ctx.fill(); ctx.restore(); }
     for (const g of this.guards) { g.a.draw(); if (g.warn && !g.patrol) T('?', g.x, GROUND - 175, 30, '#ffe27a', 'center', { w: 900, stroke: '#1a0806', sw: 5 }); }
@@ -488,10 +488,10 @@ class Stealth extends Base {
     for (const c of this.covers) cover(c, this.t);
     if (this.det > 0) { const x = this.hx, y = GROUND - 110; ctx.beginPath(); ctx.ellipse(x, y, 20, 12, 0, 0, TAU); ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fill(); ctx.save(); ctx.beginPath(); ctx.ellipse(x, y, 20, 12, 0, 0, TAU); ctx.clip(); ctx.fillStyle = '#ff4a3d'; ctx.fillRect(x - 20, y + 12 - 24 * this.det, 40, 24 * this.det); ctx.restore(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, 20, 12, 0, 0, TAU); ctx.stroke(); circ(x, y, 4); ctx.fillStyle = '#fff'; ctx.fill(); }
     ctx.restore();
-    this.drawHearts(); progressHUD('Search Lanka', this.hx / this.LEN, '#9a8aff');
-    if (this.hidden()) hudPill(W / 2, 92, '🌑 Hidden in the shadows', '#bfe0ff');
+    this.drawHearts(); progressHUD(_t('Search Lanka'), this.hx / this.LEN, '#9a8aff');
+    if (this.hidden()) hudPill(W / 2, 92, _t('🌑 Hidden in the shadows'), '#bfe0ff');
     padDraw(STEALTH_PAD);
-    if (this.t < 7 && !this.res) T(TOUCH ? 'Hold ◀ ▶ to sneak. Hide behind pillars and urns!' : '← → (or hold the mouse) to sneak. Stop behind pillars & urns when lanterns face you!', W / 2, H - 22, 17, '#fff1d6', 'center', { w: 700, stroke: '#2a0806', sw: 4 });
+    if (this.t < 7 && !this.res) T(TOUCH ? _t('Hold ◀ ▶ to sneak. Hide behind pillars and urns!') : _t('← → (or hold the mouse) to sneak. Stop behind pillars & urns when lanterns face you!'), W / 2, H - 22, 17, '#fff1d6', 'center', { w: 700, stroke: '#2a0806', sw: 4 });
     this.drawBanners();
   }
 }
@@ -510,7 +510,7 @@ ENGINES.stealth = ch => new Stealth(ch);
 /* ======================================================
    RUNNER: Lanka Dahan
    ====================================================== */
-const RUN_PAD = [{ k: 'J', x: 1160, y: 620, r: 60, label: 'JUMP' }];
+const RUN_PAD = [{ k: 'J', x: 1160, y: 620, r: 60, label: _t('JUMP') }];
 class Runner extends Base {
   constructor(ch) {
     super(ch); this.len = ch.cfg.len || 7000; this.hearts = this.maxHearts = 3;
@@ -518,7 +518,7 @@ class Runner extends Base {
     this.me = new Actor(ch.hero, 200, 520, { s: .8, pose: 'run' }); this.me.weapon = null; this.out = {};
     this.roofs = [{ x: -300, w: 1000, y: 520, fire: 0 }]; let x = 700, y = 520;
     while (x < this.len) { const gap = rand(110, 200) * (1 + x / this.len * .35); x += gap; const hasG = x > 1200 && Math.random() < .5; const w = hasG ? rand(640, 760) : rand(280, 560); y = clamp(y + rand(-80, 70), 400, 570); const r = { x, w, y, fire: 0 }; if (hasG) r.guard = { x: x + rand(400, w - 250), a: new Actor('guard', 0, y, { s: .85, dir: -1, pose: 'hold' }), down: 0 }; this.roofs.push(r); x += w; }
-    this.loseMsg = 'You fell too many times. Run again, son of Vayu!'; this.banner('Set Lanka ablaze!');
+    this.loseMsg = _t('You fell too many times. Run again, son of Vayu!'); this.banner(_t('Set Lanka ablaze!'));
   }
   roofAt(x) { return this.roofs.find(r => x >= r.x && x <= r.x + r.w); }
   update(dt) {
@@ -536,10 +536,10 @@ class Runner extends Base {
     if (r && !p.air) { const f = clamp((p.x - r.x) / r.w + .08, 0, 1); if (f > r.fire) { if (r.fire === 0) sfx.fire(); r.fire = f; } }
     if (p.y > H + 80 && !this.res) { this.inv = 0; this.hurt(1, p.x - this.cam, H - 40); if (this.hearts > 0) { const nx = this.roofs.find(rr_ => rr_.x > p.x - 50); if (nx) { p.x = nx.x + 40; p.y = nx.y - 160; p.vy = 0; p.air = true; p.dbl = true; } } else p.y = H + 80; }
     // guards
-    for (const rf of this.roofs) { const g = rf.guard; if (!g) continue; g.a.update(dt); if (g.down) { g.down += dt; continue; } if (Math.abs(p.x - g.x) < 30 && p.y > rf.y - 96) { if (p.vy > 0 && p.y < rf.y - 46) { g.down = .001; p.vy = -600; sfx.thud(); floatText('Whoosh!', g.x - this.cam, rf.y - 160, '#ffe27a', 22); } else if (this.hurt(1, p.x - this.cam, p.y - 80)) { g.down = .001; } } }
+    for (const rf of this.roofs) { const g = rf.guard; if (!g) continue; g.a.update(dt); if (g.down) { g.down += dt; continue; } if (Math.abs(p.x - g.x) < 30 && p.y > rf.y - 96) { if (p.vy > 0 && p.y < rf.y - 46) { g.down = .001; p.vy = -600; sfx.thud(); floatText(_t('Whoosh!'), g.x - this.cam, rf.y - 160, '#ffe27a', 22); } else if (this.hurt(1, p.x - this.cam, p.y - 80)) { g.down = .001; } } }
     this.cam = p.x - 300;
     me.x = p.x; me.y = p.y; me.pose = p.air ? 'jump' : 'run'; me.update(dt);
-    if (p.x >= this.len + 120 && !this.res) { const burnt = this.roofs.filter(rf => rf.fire > .5).length / (this.roofs.length - 1); this.banner('Lanka is ablaze!'); sfx.splash(); this.finish(true, this.hearts >= 3 ? 3 : this.hearts >= 2 ? 2 : 1); this.burnt = burnt; }
+    if (p.x >= this.len + 120 && !this.res) { const burnt = this.roofs.filter(rf => rf.fire > .5).length / (this.roofs.length - 1); this.banner(_t('Lanka is ablaze!')); sfx.splash(); this.finish(true, this.hearts >= 3 ? 3 : this.hearts >= 2 ? 2 : 1); this.burnt = burnt; }
   }
   draw() {
     const burnt = this.roofs.filter(rf => rf.fire > 0).length / this.roofs.length;
@@ -560,9 +560,9 @@ class Runner extends Base {
     this.me.draw({ out: this.out });
     if (this.out.tail) drawFlame(this.out.tail[0], this.out.tail[1] + 8, .55, this.t);
     ctx.restore();
-    this.drawHearts(); progressHUD('Across Lanka', clamp(this.p.x / this.len, 0, 1), '#ff6a1a');
+    this.drawHearts(); progressHUD(_t('Across Lanka'), clamp(this.p.x / this.len, 0, 1), '#ff6a1a');
     padDraw(RUN_PAD);
-    if (this.t < 6 && !this.res) T(TOUCH ? 'Tap to jump, tap again in the air to double jump' : 'SPACE / click to jump — press again in mid-air to double jump', W / 2, H - 22, 18, '#fff1d6', 'center', { w: 700, stroke: '#2a0806', sw: 4 });
+    if (this.t < 6 && !this.res) T(TOUCH ? _t('Tap to jump, tap again in the air to double jump') : _t('SPACE / click to jump — press again in mid-air to double jump'), W / 2, H - 22, 18, '#fff1d6', 'center', { w: 700, stroke: '#2a0806', sw: 4 });
     this.drawBanners();
   }
 }
