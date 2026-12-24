@@ -95,14 +95,14 @@ SC.title = {
     stageBG('purple', false); stageFX('purple');
     drawEye(640, 165, 1.05, CLOCK);
     for (const p of this.par) { p.x += dt * 80; p.wp += dt * 9; if (p.x > W + 120) p.x -= 10 * 140; drawChar(p.c, p.x, 700, .85, { pose: 'walk', wp: p.wp, dir: 1 }); }
-    const s = 1 + Math.sin(CLOCK * 2) * .015; ctx.save(); ctx.translate(640, 318); ctx.scale(s, s); goldText('BIGG BOSS', 0, 0, 108); ctx.restore();
+    const s = 1 + Math.sin(CLOCK * 2) * .015; ctx.save(); ctx.translate(640, 318); ctx.scale(s, s); goldText('BIG DRAMA HOUSE', 0, 0, 84); ctx.restore();
     goldText('WONDERLAND', 640, 392, 54, { grad: PINKGRAD, glow: 'rgba(255,79,160,.6)' });
     T('A HOUSE OF CHOICES  ·  14 CONTESTANTS  ·  1 TROPHY', 640, 434, 17, '#e9dcff', 'center', { w: 800 });
     if (button(510, 456, 260, 66, 'PLAY', { key: ['Enter', 'Space'], size: 34 })) go('select');
     if (button(510, 534, 260, 46, 'HOW TO PLAY', { theme: 'teal', size: 19, key: 'KeyH' })) go('help');
     if (button(W - 76, 14, 60, 44, AU.muted ? '🔇' : '🔊', { theme: 'dark', size: 20 })) { AU.muted = !AU.muted; }
     { const tv = 'DID YOU KNOW?  ' + TRIVIA[Math.floor(CLOCK / 5) % TRIVIA.length]; ctx.font = `700 14px ${FB}`; const tw = ctx.measureText(tv).width + 36; rr(640 - tw / 2, 590, tw, 30, 15); ctx.fillStyle = 'rgba(10,4,24,.82)'; ctx.fill(); ctx.strokeStyle = 'rgba(247,201,72,.5)'; ctx.lineWidth = 1.5; ctx.stroke(); T(tv, 640, 605, 14, '#ffe9a8', 'center', { w: 700, sh: false }); }
-    T('Unofficial fan-made parody game. Not affiliated with Bigg Boss, Colors TV, JioHotstar or Endemol. All characters are cartoon caricatures.', 640, 712, 11, 'rgba(233,220,255,.55)', 'center', { w: 600, sh: false });
+    T('An original cartoon reality-show parody. All characters and events are fictional.', 640, 712, 11, 'rgba(233,220,255,.55)', 'center', { w: 600, sh: false });
   }
 };
 
@@ -116,9 +116,9 @@ SC.help = {
       ['CAPTAINCY TASK', 'Musical Chairs or Tug of War. Win to become CAPTAIN = immune from nominations.'],
       ['NOMINATIONS', 'Nominate 2 housemates. Housemates who dislike you will nominate YOU. Allies never do.'],
       ['WEEKLY TASK', 'Torture Chair, Pillow Dangal, Cake Tower, Mission Ration or Photo Smash. Win for big fame.'],
-      ['WEEKEND KA VAAR', 'Fans vote out the nominee with the lowest fame. A Jeevandan (life) can save you once.'],
+      ['WEEKEND VERDICT', 'Fans vote out the nominee with the lowest fame. An extra life can save you once.'],
       ['GRAND FINALE', 'Survive 8 weeks. The finalist with the highest fame lifts the trophy.'],
-      ['SECRET: SCOUT\'S CHEAT CODE', 'Play as Scout and the finale is different: Kashvi or Love? Choose KASHVI and you win. Choose LOVE and you fail. Keep Kashvi\'s trust high on the way!']
+      ['SECRET: SCOUT\'S CHEAT CODE', 'Play as Scout and the finale is different: Kahani or Hate? Choose KAHANI and you win. Choose HATE and you fail. Keep Kahani\'s trust high on the way!']
     ];
     let y = 142; L.forEach(([h, d], i) => { T(h, 130, y, 18, i === 7 ? C.pink : C.gold, 'left', { w: 800, f: FH }); y += 26; y += TW(d, 130, y, 1020, 16, '#fff', 'left', { lh: 21 }) + 8; });
     if (button(540, 596, 200, 50, 'BACK', { theme: 'teal', key: ['Escape', 'Enter'] })) go('title');
@@ -154,7 +154,7 @@ SC.select = {
     Object.keys(STATN).forEach((k, i) => { const y = 136 + i * 34; T(STATN[k], 950, y + 8, 14, '#fff', 'left', { w: 800 }); bar(1040, y, 190, 16, c.st[k] / 10 * Math.min(1, this.st * 2.5), STATC[k]); T(String(c.st[k]), 1238, y + 8, 13, '#fff', 'left', { w: 800, sh: false }); });
     glass(940, 312, 300, 140, { r: 14, noShadow: true, b1: C.teal, b2: '#0d8f86' }); T('⚡ ' + c.power, 956, 334, 17, C.teal, 'left', { w: 800, f: FH }); TW(c.pdesc, 956, 362, 270, 14, '#fff', 'left', { lh: 18 });
     TW(c.story, 950, 474, 290, 15, c.id === 'scout' ? C.pink : '#e9dcff', 'left', { lh: 20, w: 700 });
-    if (c.id === 'scout') T('♥ SECRET FINALE: Kashvi or Love?', 950, 560, 15, C.pink, 'left', { w: 800 });
+    if (c.id === 'scout') T('♥ SECRET FINALE: Kahani or Hate?', 950, 560, 15, C.pink, 'left', { w: 800 });
     // difficulty
     T('DIFFICULTY', 30, 466, 16, C.gold, 'left', { w: 800, f: FH });
     Object.values(DIFF).forEach((d, i) => { if (button(30 + i * 214, 484, 204, 74, d.name, { theme: this.diff === d.id ? (d.id === 'easy' ? 'green' : d.id === 'hard' ? 'gold' : 'red') : 'dark', sub: d.desc, size: 22, sel: this.diff === d.id, key: 'Digit' + (i + 1) })) this.diff = d.id; });
@@ -171,9 +171,9 @@ SC.story = {
     drawChar(G.pc, 300, 600, 2.4, { pose: 'wave', mood: 'happy' });
     glass(520, 120, 700, 460);
     goldText('DAY 1', 870, 170, 46);
-    TW('The doors of the Bigg Boss Wonderland house open... 14 contestants. ' + WEEKS + ' weeks. 104 cameras. One trophy.', 560, 220, 620, 20, '#fff', 'left');
+    TW('The doors of Big Drama House: Wonderland open... 14 contestants. ' + WEEKS + ' weeks. 104 cameras. One trophy.', 560, 220, 620, 20, '#fff', 'left');
     TW('You are ' + G.pc.name + ', the ' + G.pc.tag + '. Special power: ' + G.pc.power + '. ' + G.pc.pdesc, 560, 312, 620, 18, C.teal, 'left');
-    if (G.pc.id === 'scout') TW('Kashvi is watching every second from outside. Love is inside the house... and she has her eyes on you. Remember: in the finale, only ONE choice wins.', 560, 400, 620, 18, C.pink, 'left', { w: 700 });
+    if (G.pc.id === 'scout') TW('Kahani is watching every second from outside. Hate is inside the house... and she has her eyes on you. Remember: in the finale, only ONE choice wins.', 560, 400, 620, 18, C.pink, 'left', { w: 700 });
     else TW('Make friends, make enemies, make FOOTAGE. Win tasks, dodge nominations, and become the fans\' favourite.', 560, 400, 620, 18, '#e9dcff', 'left');
     T('Difficulty: ' + G.D.name, 560, 520, 16, G.D.col, 'left', { w: 800 });
     if (button(790, 600, 280, 62, 'LET\'S GO!', { key: ['Enter', 'Space'], size: 26 })) startWeek();
@@ -191,15 +191,15 @@ SC.weekcard = {
     glass(290, 244, 700, 300);
     const lines = [];
     if (G.week === WEEKS) lines.push(['FINALE WEEK!', 'Survive this weekend and you reach the Grand Finale.', C.gold]);
-    if (G.double) lines.push(['DOUBLE EVICTION', 'TWO housemates leave this Weekend Ka Vaar.', C.red]);
+    if (G.double) lines.push(['DOUBLE EVICTION', 'TWO housemates leave this Weekend Verdict.', C.red]);
     if (G.pc.id === 'scout' && G.week === 4) lines.push(['FAMILY WEEK', 'Someone special is coming to visit you...', C.pink]);
-    lines.push(['BIGG BOSS CHAHTE HAIN...', ('"...' + ANN[(G.week - 1) % ANN.length] + '"').slice(0, Math.floor(this.t * 45)), C.gold]);
-    if (G.jailed) lines.push(['KAAL KOTHRI', byId(G.jailed).name + ' starts the week in jail. Visit the JAIL room to bail them out (+bond).', C.red]);
+    lines.push(['THE HOUSE ANNOUNCES...', ('"...' + ANN[(G.week - 1) % ANN.length] + '"').slice(0, Math.floor(this.t * 45)), C.gold]);
+    if (G.jailed) lines.push(['DARK ROOM', byId(G.jailed).name + ' starts the week in jail. Visit the JAIL room to bail them out (+bond).', C.red]);
     if (G.week === WEEKS - 1) lines.push(['TICKET TO FINALE', 'Win this week\'s task and you cannot be nominated in finale week!', C.gold]);
-    lines.push(['THIS WEEK', 'House time  →  Captaincy: ' + (G.week % 2 ? 'MUSICAL CHAIRS' : 'TUG OF WAR') + '  →  Nominations  →  Weekly task  →  Weekend Ka Vaar', '#fff']);
+    lines.push(['THIS WEEK', 'House time  →  Captaincy: ' + (G.week % 2 ? 'MUSICAL CHAIRS' : 'TUG OF WAR') + '  →  Nominations  →  Weekly task  →  Weekend Verdict', '#fff']);
     let y = 280; lines.forEach(([h, d, c]) => { T(h, 330, y, 18, c, 'left', { w: 800, f: FH }); y += 24; y += TW(d, 330, y, 620, 16, '#e9dcff', 'left') + 8; });
     T('HOUSE RULE: ' + RULES[(G.week - 1) % RULES.length], 640, 506, 14, '#ffd6e8', 'center', { w: 700 });
-    T('Housemates left: ' + G.alive.length + '   ·   Your fame: ' + Math.round(G.fame[G.pc.id]) + (G.pc.id === 'scout' ? '   ·   Kashvi trust: ' + Math.round(G.trust) + '%' : ''), 640, 528, 15, C.dim, 'center', { w: 800 });
+    T('Housemates left: ' + G.alive.length + '   ·   Your fame: ' + Math.round(G.fame[G.pc.id]) + (G.pc.id === 'scout' ? '   ·   Kahani trust: ' + Math.round(G.trust) + '%' : ''), 640, 528, 15, C.dim, 'center', { w: 800 });
     if (button(510, 580, 260, 62, 'START WEEK', { key: ['Enter', 'Space'], size: 26 })) go('house');
   }
 };
@@ -225,7 +225,7 @@ SC.nominate = {
       if (sel) { ctx.save(); ctx.translate(x + 83, y + 64); ctx.rotate(-.2); rr(-62, -16, 124, 32, 6); fs('rgba(255,61,85,.88)', '#fff', 2); T('NOMINATED', 0, 1, 16, '#fff', 'center', { w: 800, f: FH, sh: false }); ctx.restore(); }
       if (tapIn(x, y, 166, 218)) { const k = this.sel.indexOf(id); if (k >= 0) this.sel.splice(k, 1); else { this.sel.push(id); if (this.sel.length > 2) this.sel.shift(); sfx.stamp(); } }
     });
-    if (aas) T('PANCHAYAT WISDOM: you can see who plans to nominate you.', 640, 610, 15, C.teal, 'center', { w: 800 });
+    if (aas) T('VILLAGE WISDOM: you can see who plans to nominate you.', 640, 610, 15, C.teal, 'center', { w: 800 });
     if (button(500, 640, 280, 62, 'CONFIRM', { theme: 'red', dis: this.sel.length !== 2, key: 'Enter', size: 26 })) { finalizeNoms(this.sel.slice()); go('nomreveal'); }
   }
 };
@@ -256,7 +256,7 @@ SC.nomreveal = {
   }
 };
 
-/* ========== WEEKEND KA VAAR ========== */
+/* ========== WEEKEND VERDICT ========== */
 SC.wkv = {
   enter() {
     music('stage');
@@ -278,7 +278,7 @@ SC.wkv = {
   frame(dt) {
     stageBG('red', this.ph === 'talk'); stageFX('red'); this.pt += dt;
     drawChar(HOST, 170, 690, 2.3, { pose: this.ph === 'talk' ? 'point' : 'idle', mood: 'smirk' });
-    goldText('WEEKEND KA VAAR', 760, 52, 50);
+    goldText('WEEKEND VERDICT', 760, 52, 50);
     glass(340, 88, 880, 92, { r: 16 }); T('THE HOST', 366, 110, 14, C.gold, 'left', { w: 800 }); TW('"' + this.line.slice(0, Math.floor(this.pt * 60)) + '"', 366, 140, 830, 19, '#fff', 'left');
     const all = this.safe.concat(this.ev), n = all.length;
     if (this.ph === 'talk') { if (this.pt > 2.2 && button(660, 620, 260, 60, 'THE VERDICT', { key: ['Enter', 'Space'], size: 22 })) { this.ph = 'reveal'; this.pt = 0; this.k = 0; sfx.drum(); } }
@@ -297,7 +297,7 @@ SC.wkv = {
       if (this.ph === 'drum') goldText('AND THE HOUSEMATE LEAVING IS...', 780, 470, 30, { grad: REDGRAD });
       if (this.ph === 'out' || (n === 0)) {
         if (this.out) goldText('YOU ARE EVICTED!', 780, 480, 46, { grad: REDGRAD });
-        else if (this.saved) { goldText('JEEVANDAN SAVED YOU!', 780, 480, 40, { grad: TEALGRAD }); T('You used a life. ' + G.lives + ' left.', 780, 520, 17, '#fff', 'center', { w: 700 }); }
+        else if (this.saved) { goldText('EXTRA LIFE SAVED YOU!', 780, 480, 40, { grad: TEALGRAD }); T('You used a life. ' + G.lives + ' left.', 780, 520, 17, '#fff', 'center', { w: 700 }); }
         else if (this.ev.length) T(this.ev.map(x => byId(x.id).name).join(' & ') + (this.ev.length > 1 ? ' leave' : ' leaves') + ' the Wonderland house.', 780, 480, 22, '#fff', 'center', { w: 700 });
         if (this.pt > .8 && button(660, 620, 260, 60, this.out ? 'CONTINUE' : (G.week >= WEEKS ? 'GRAND FINALE ▶' : 'NEXT WEEK ▶'), { key: ['Enter', 'Space'], size: 22 })) {
           if (this.out) { lose('evicted'); return; }
@@ -339,7 +339,7 @@ SC.reveal = {
   }
 };
 
-/* ========== SCOUT'S FINALE: KASHVI or LOVE ========== */
+/* ========== SCOUT'S FINALE: KAHANI or HATE ========== */
 SC.kchoice = {
   enter() { music('tension'); this.ph = 'intro'; this.pt = 0; this.r = 0; },
   mk() {
@@ -352,11 +352,11 @@ SC.kchoice = {
     stageBG('gold'); stageFX('gold'); this.pt += dt;
     if (this.ph === 'intro') {
       drawTrophy(640, 200, 1.3);
-      drawChar(KASHVI, 260, 620, 2.2, { pose: 'wave', mood: 'love' }); drawChar(G.pc, 640, 650, 2.2, { pose: 'idle', mood: 'shock' }); drawChar(byId('love'), 1020, 620, 2.2, { pose: 'wave', mood: 'love', dir: -1 });
-      T('KASHVI', 260, 650, 22, C.gold, 'center', { w: 800, f: FH }); T('LOVE', 1020, 650, 22, C.pink, 'center', { w: 800, f: FH });
+      drawChar(KAHANI, 260, 620, 2.2, { pose: 'wave', mood: 'love' }); drawChar(G.pc, 640, 650, 2.2, { pose: 'idle', mood: 'shock' }); drawChar(byId('love'), 1020, 620, 2.2, { pose: 'wave', mood: 'love', dir: -1 });
+      T('KAHANI', 260, 650, 22, C.gold, 'center', { w: 800, f: FH }); T('HATE', 1020, 650, 22, C.pink, 'center', { w: 800, f: FH });
       goldText('THE FINAL CHOICE', 640, 60, 56, { grad: PINKGRAD });
       glass(330, 300, 620, 150, { r: 16 });
-      TW('Scout, you made it to the finale! Kashvi walks onto the stage. Love takes your other hand. The host asks: "WHO DO YOU CHOOSE?" Click KASHVI 3 times. Love\'s buttons will try to block you!', 640, 330, 580, 17, '#fff', 'center');
+      TW('Scout, you made it to the finale! Kahani walks onto the stage. Hate takes your other hand. The host asks: "WHO DO YOU CHOOSE?" Click KAHANI 3 times. Hate\'s buttons will try to block you!', 640, 330, 580, 17, '#fff', 'center');
       if (this.pt > 1 && button(510, 460, 260, 60, 'CHOOSE...', { theme: 'pink', key: ['Enter', 'Space'], size: 24 })) { this.ph = 'play'; this.pt = 0; this.mk(); }
       return;
     }
@@ -370,14 +370,14 @@ SC.kchoice = {
       }
       if (this.left <= 0) { lose('hesitate'); this.ph = 'x'; return; }
     }
-    goldText('KASHVI or LOVE?', 640, 52, 48, { grad: PINKGRAD });
+    goldText('KAHANI or HATE?', 640, 52, 48, { grad: PINKGRAD });
     T(['"Do you choose me?"', '"Are you sure, Scout?"', '"Last time... CHOOSE!"'][Math.min(2, this.r)] + '   Round ' + (this.r + 1) + '/3', 640, 100, 22, '#fff', 'center', { w: 800 });
     bar(80, 130, 1120, 14, this.left / this.tmax, this.left < 1 ? C.red : C.gold);
     if (!this.b) return;
     for (const b of this.b) {
       ctx.save();
-      if (b.k) { ctx.shadowColor = C.gold; ctx.shadowBlur = 26 + 10 * Math.sin(CLOCK * 8); rr(b.x, b.y, b.w, b.h, 18); ctx.fillStyle = lg(0, b.y, 0, b.y + b.h, ['#fff3b0', '#f7c948', '#c8890e']); ctx.fill(); ctx.shadowBlur = 0; ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.stroke(); drawPortrait(KASHVI, b.x + 38, b.y + b.h / 2, 28); T('KASHVI', b.x + 72 + (b.w - 72) / 2, b.y + b.h / 2, Math.min(26, (b.w - 72) / 4.2), '#3a1a00', 'center', { w: 800, f: FH, sh: false }); }
-      else { rr(b.x, b.y, b.w, b.h, 22); ctx.fillStyle = lg(0, b.y, 0, b.y + b.h, ['#ffc4e0', '#ff4fa0', '#b0175f']); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke(); drawPortrait(byId('love'), b.x + 46, b.y + b.h / 2, 34, { ring: '#fff' }); heartShape(b.x + b.w - 30, b.y + 26, 12, '#ff1f7a', 12); T('LOVE', b.x + 140, b.y + b.h / 2, 32, '#fff', 'center', { w: 800, f: FH, sh: false }); }
+      if (b.k) { ctx.shadowColor = C.gold; ctx.shadowBlur = 26 + 10 * Math.sin(CLOCK * 8); rr(b.x, b.y, b.w, b.h, 18); ctx.fillStyle = lg(0, b.y, 0, b.y + b.h, ['#fff3b0', '#f7c948', '#c8890e']); ctx.fill(); ctx.shadowBlur = 0; ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.stroke(); drawPortrait(KAHANI, b.x + 38, b.y + b.h / 2, 28); T('KAHANI', b.x + 72 + (b.w - 72) / 2, b.y + b.h / 2, Math.min(26, (b.w - 72) / 4.2), '#3a1a00', 'center', { w: 800, f: FH, sh: false }); }
+      else { rr(b.x, b.y, b.w, b.h, 22); ctx.fillStyle = lg(0, b.y, 0, b.y + b.h, ['#ffc4e0', '#ff4fa0', '#b0175f']); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke(); drawPortrait(byId('love'), b.x + 46, b.y + b.h / 2, 34, { ring: '#fff' }); heartShape(b.x + b.w - 30, b.y + 26, 12, '#ff1f7a', 12); T('HATE', b.x + 140, b.y + b.h / 2, 32, '#fff', 'center', { w: 800, f: FH, sh: false }); }
       ctx.restore();
     }
     if (this.ph === 'play') {
@@ -398,16 +398,16 @@ SC.win = {
     stageBG('gold', false); stageFX('gold'); this.pt += dt;
     if (Math.random() < dt * 6) confetti(rand(100, 1180), rand(-20, 80), 14);
     const sc = G.pc.id === 'scout';
-    const s = ease.back(Math.min(1, this.pt * 1.5)); ctx.save(); ctx.translate(640, 80); ctx.scale(s, s); goldText(sc ? 'KASHVI CHOSEN!' : 'WINNER!', 0, 0, 80); ctx.restore();
-    goldText(G.pc.name.toUpperCase() + ' WINS BIGG BOSS', 640, 150, 40, { grad: TEALGRAD });
+    const s = ease.back(Math.min(1, this.pt * 1.5)); ctx.save(); ctx.translate(640, 80); ctx.scale(s, s); goldText(sc ? 'KAHANI CHOSEN!' : 'WINNER!', 0, 0, 80); ctx.restore();
+    goldText(G.pc.name.toUpperCase() + ' WINS BIG DRAMA HOUSE', 640, 150, 40, { grad: TEALGRAD });
     drawTrophy(sc ? 560 : 640, 300, 1.6);
     drawChar(G.pc, sc ? 560 : 640, 640, 2.4, { pose: 'win', mood: 'happy', crown: true });
-    if (sc) { drawChar(KASHVI, 760, 640, 2.3, { pose: 'win', mood: 'love' }); drawChar(byId('love'), 1080, 650, 1.7, { pose: 'idle', mood: 'sad', alpha: .65, tag: 'LOVE - FAILED', tagCol: '#999' }); }
+    if (sc) { drawChar(KAHANI, 760, 640, 2.3, { pose: 'win', mood: 'love' }); drawChar(byId('love'), 1080, 650, 1.7, { pose: 'idle', mood: 'sad', alpha: .65, tag: 'HATE - FAILED', tagCol: '#999' }); }
     glass(sc ? 40 : 900, 230, 330, 260, { r: 16 });
     const x0 = sc ? 64 : 924;
     T('SEASON STATS', x0, 260, 18, C.gold, 'left', { w: 800, f: FH });
-    [['Difficulty', G.D.name], ['Tasks won', G.tasksWon + ' / ' + G.tasksPlayed], ['Final fame', Math.round(G.fame[G.pc.id])], ['Allies', G.allies.size], sc ? ['Kashvi trust', Math.round(G.trust) + '%'] : ['Lives left', G.lives]].forEach(([k, v], i) => { T(k, x0, 298 + i * 36, 16, C.dim, 'left', { w: 700 }); T(String(v), x0 + 290, 298 + i * 36, 18, '#fff', 'right', { w: 800 }); });
-    if (sc) TW('The cheat code of the heart: Scout chose Kashvi over Love and lifted the trophy!', 640, 196, 900, 17, C.pink, 'center');
+    [['Difficulty', G.D.name], ['Tasks won', G.tasksWon + ' / ' + G.tasksPlayed], ['Final fame', Math.round(G.fame[G.pc.id])], ['Allies', G.allies.size], sc ? ['Kahani trust', Math.round(G.trust) + '%'] : ['Lives left', G.lives]].forEach(([k, v], i) => { T(k, x0, 298 + i * 36, 16, C.dim, 'left', { w: 700 }); T(String(v), x0 + 290, 298 + i * 36, 18, '#fff', 'right', { w: 800 }); });
+    if (sc) TW('The cheat code of the heart: Scout chose Kahani over Hate and lifted the trophy!', 640, 196, 900, 17, C.pink, 'center');
     if (this.pt > 1.5) {
       if (button(sc ? 40 : 900, 510, 330, 56, 'PLAY AGAIN', { key: 'Enter', size: 22 })) { newGame(G.pc.id, G.D.id); go('story'); }
       if (button(sc ? 40 : 900, 578, 330, 50, 'CHOOSE CHARACTER', { theme: 'teal', size: 18 })) go('select');
@@ -420,17 +420,17 @@ SC.lose = {
     stageBG('red', false); this.pt += dt; ctx.fillStyle = 'rgba(40,0,10,.35)'; ctx.fillRect(0, 0, W, H);
     const R = {
       evicted: ['EVICTED!', 'The fans voted you out of the Wonderland house.'],
-      trust: ['KASHVI WALKED AWAY', 'Her trust hit zero. Without her, the cheat code is gone. GAME OVER.'],
-      love: ['YOU CHOSE LOVE...', 'Kashvi turns away in tears. The trophy slips from your hands. FAIL!'],
-      hesitate: ['YOU HESITATED', 'The clock ran out. Love grabbed your hand first. FAIL!'],
+      trust: ['KAHANI WALKED AWAY', 'Her trust hit zero. Without her, the cheat code is gone. GAME OVER.'],
+      love: ['YOU CHOSE HATE...', 'Kahani turns away in tears. The trophy slips from your hands. FAIL!'],
+      hesitate: ['YOU HESITATED', 'The clock ran out. Hate grabbed your hand first. FAIL!'],
       runnerup: ['RUNNER-UP', 'You made the finale, but the fans picked someone else.']
     }[this.why] || ['GAME OVER', ''];
     const s = ease.back(Math.min(1, this.pt * 2)); ctx.save(); ctx.translate(640, 110); ctx.scale(s, s); goldText(R[0], 0, 0, 76, { grad: REDGRAD }); ctx.restore();
     T(R[1], 640, 190, 22, '#fff', 'center', { w: 700 });
     T('You reached week ' + Math.min(G.week, WEEKS) + ' of ' + WEEKS + '  ·  ' + G.D.name + '  ·  Tasks won ' + G.tasksWon + '/' + G.tasksPlayed, 640, 228, 17, C.gold, 'center', { w: 800 });
     drawChar(G.pc, 640, 620, 2.4, { pose: 'idle', mood: 'sad' });
-    if (this.why === 'love' || this.why === 'hesitate') { drawChar(byId('love'), 880, 620, 2.1, { pose: 'win', mood: 'love', dir: -1 }); drawChar(KASHVI, 340, 620, 2, { pose: 'idle', mood: 'sad', alpha: .6 }); }
-    if (this.why === 'trust') drawChar(KASHVI, 340, 620, 2, { pose: 'idle', mood: 'sad', alpha: .5, dir: -1 });
+    if (this.why === 'love' || this.why === 'hesitate') { drawChar(byId('love'), 880, 620, 2.1, { pose: 'win', mood: 'love', dir: -1 }); drawChar(KAHANI, 340, 620, 2, { pose: 'idle', mood: 'sad', alpha: .6 }); }
+    if (this.why === 'trust') drawChar(KAHANI, 340, 620, 2, { pose: 'idle', mood: 'sad', alpha: .5, dir: -1 });
     if (this.pt > 1) {
       if (button(360, 650, 260, 56, 'TRY AGAIN', { key: 'Enter', size: 22 })) { newGame(G.pc.id, G.D.id); go('story'); }
       if (button(660, 650, 260, 56, 'CHOOSE CHARACTER', { theme: 'teal', size: 18 })) go('select');

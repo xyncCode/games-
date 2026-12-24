@@ -1,6 +1,6 @@
 'use strict';
 /* =========================================================
-   tasks.js - Bigg Boss task mini-games + task runner
+   tasks.js - house task mini-games + task runner
    Each task: { title, sub, stat, desc, controls, opp, update(dt), draw(ph), done, win, result, winner }
    ========================================================= */
 const TASKS = {};
@@ -155,7 +155,7 @@ TASKS.pillow = a => {
   const pose = f => f.blk ? 'block' : f.st === 'wind' ? 'wind' : (f.st === 'act' || f.st === 'rec') ? 'punch' : f.st === 'hurt' ? 'hurt' : f.st === 'walk' ? 'walk' : 'idle';
   const tk = {
     stat: 'STR', opp: [o], controls: 'A/D move · J attack · K block (hold) · L power swing · or tap the buttons', done: false, win: false,
-    desc: 'Pillow fight in the Bigg Boss arena! No punches allowed, only pillows. Knock ' + o.name + '\'s HP to zero, or have more HP when the 60 seconds run out. Block when ' + o.name + ' winds up (red glow). Landing hits charges your POWER SWING.',
+    desc: 'Pillow fight in the house arena! No punches allowed, only pillows. Knock ' + o.name + '\'s HP to zero, or have more HP when the 60 seconds run out. Block when ' + o.name + ' winds up (red glow). Landing hits charges your POWER SWING.',
     update(dt) {
       t += dt;
       const L = kd('ArrowLeft', 'KeyA') || hold.l, R = kd('ArrowRight', 'KeyD') || hold.r;
@@ -223,7 +223,7 @@ TASKS.tug = a => {
       ctx.fillStyle = lg(0, 0, 0, 420, ['#5ab8ff', '#bfeaff']); ctx.fillRect(0, 0, W, 420);
       ctx.fillStyle = '#f7c948'; circ(1120, 120, 50); ctx.fill();
       blit('tug_bg', 0, 0, W, H, () => { ctx.fillStyle = lg(0, 380, 0, 720, ['#4fae45', '#2f7a30']); ctx.fillRect(0, 380, W, 340); const R = seeded(9); for (let i = 0; i < 900; i++) { ctx.strokeStyle = R() > .5 ? '#5fc055' : '#2a6a2a'; ctx.lineWidth = 1.5; const x = R() * W, y = 380 + R() * 340; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + R() * 4 - 2, y - 6); ctx.stroke(); } });
-      ctx.fillStyle = '#2a0f52'; ctx.fillRect(0, 300, W, 90); for (let i = 0; i < 12; i++) { rr(20 + i * 106, 312, 90, 66, 8); ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fill(); } T('BIGG BOSS  ·  RASSA-KASHI', W / 2, 345, 30, C.gold, 'center', { w: 800, f: FH });
+      ctx.fillStyle = '#2a0f52'; ctx.fillRect(0, 300, W, 90); for (let i = 0; i < 12; i++) { rr(20 + i * 106, 312, 90, 66, 8); ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fill(); } T('BIG DRAMA HOUSE  ·  RASSA-KASHI', W / 2, 345, 30, C.gold, 'center', { w: 800, f: FH });
       ell(640, 600, 150, 46); fs(rg(640, 600, 10, 150, ['#8a5a34', '#5a3a1a', '#3a2410']), '#2a1a08', 4); for (let i = 0; i < 6; i++) { circ(580 + i * 24 + Math.sin(CLOCK * 2 + i) * 6, 598 + Math.sin(CLOCK * 3 + i * 2) * 10, 4 + Math.sin(CLOCK * 4 + i) * 2); fs('rgba(255,255,255,.12)'); }
       const sh = shake > 0 ? rand(-3, 3) : 0, px = 410 + r * 230 + sh, ox = 870 + r * 230 + sh;
       const ropeY = 520;
@@ -402,14 +402,14 @@ TASKS.punch = a => {
   for (let j = 0; j < 3; j++) for (let i = 0; i < 5; i++) slots.push({ x: 150 + i * 200, y: 200 + j * 150, f: null });
   const tk = {
     stat: 'REF', opp: [o], controls: 'Click / tap the photo frames', done: false, win: false,
-    desc: 'Photos of housemates flash on the Wall of Fame. SMASH the red-framed RIVALS (+1). Do NOT smash green-framed ALLIES (-2). Golden Bigg Boss eyes are +3!' + (sc ? ' Scout: Kashvi\'s photo (gold heart) costs -3 and trust. Love\'s photos give +2 but cost trust.' : '') + ' Score more than ' + o.name + ' in 25 seconds.',
+    desc: 'Photos of housemates flash on the Wall of Fame. SMASH the red-framed RIVALS (+1). Do NOT smash green-framed ALLIES (-2). Golden camera lenses are +3!' + (sc ? ' Scout: Kahani\'s photo (gold heart) costs -3 and trust. Hate\'s photos give +2 but cost trust.' : '') + ' Score more than ' + o.name + ' in 25 seconds.',
     update(dt) {
       t += dt; sp -= dt;
       ai += dt * (.55 + o.st.REF * .06) * D.ai * rand(.6, 1.4);
       if (sp <= 0 && t < dur - .5) {
         sp = rand(.28, .5) / Math.sqrt(D.ai); const free = slots.filter(s => !s.f); if (free.length) {
           const s = pick(free), r = Math.random(); let f;
-          if (sc && r < .1) f = { ty: 'k', c: KASHVI }; else if (sc && r < .22 && G.alive.includes('love')) f = { ty: 'l', c: byId('love') };
+          if (sc && r < .1) f = { ty: 'k', c: KAHANI }; else if (sc && r < .22 && G.alive.includes('love')) f = { ty: 'l', c: byId('love') };
           else if (r < .3) f = { ty: 'eye' }; else { const ids = aliveNPC(), al = ids.filter(id => G.allies.has(id) || G.bond[id] > 30), rv = ids.filter(id => !al.includes(id)); if (Math.random() < .3 && al.length) f = { ty: 'ally', c: byId(pick(al)) }; else f = { ty: 'rival', c: byId(pick(rv.length ? rv : ids)) }; }
           f.life = f.max = rand(1.1, 1.7) / D.ai; s.f = f;
         }
@@ -417,7 +417,7 @@ TASKS.punch = a => {
       slots.forEach(s => { if (s.f) { s.f.life -= dt; if (s.f.life <= 0) s.f = null; } });
       if (tk.hit) { const s = tk.hit; tk.hit = null; const f = s.f; s.f = null; const cx = s.x + 80, cy = s.y + 60;
         let v = 0, m = '', col = C.green;
-        if (f.ty === 'rival') { v = 1; m = '+1'; } else if (f.ty === 'eye') { v = 3; m = '+3 BIGG BOSS!'; col = C.gold; } else if (f.ty === 'ally') { v = -2; m = 'ALLY! -2'; col = C.red; addBond(f.c.id, -3); } else if (f.ty === 'k') { v = -3; m = 'KASHVI?! -3'; col = C.red; G.trust = Math.max(0, G.trust - 5); } else { v = 2; m = '+2 (trust -4)'; col = C.pink; G.trust = Math.max(0, G.trust - 4); }
+        if (f.ty === 'rival') { v = 1; m = '+1'; } else if (f.ty === 'eye') { v = 3; m = '+3 LENS!'; col = C.gold; } else if (f.ty === 'ally') { v = -2; m = 'ALLY! -2'; col = C.red; addBond(f.c.id, -3); } else if (f.ty === 'k') { v = -3; m = 'KAHANI?! -3'; col = C.red; G.trust = Math.max(0, G.trust - 5); } else { v = 2; m = '+2 (trust -4)'; col = C.pink; G.trust = Math.max(0, G.trust - 4); }
         pts = Math.max(0, pts + v); floatText(m, cx, cy - 40, col, 28); burst(cx, cy, 18, { k: 'dot', c: ['#ffffff', '#c9d6ff', '#9aa6b8'], smin: 100, smax: 360, g: 500, rmin: 2, rmax: 5 }); v > 0 ? sfx.hit() : (sfx.bad(), hitFX(C.red, .2)); }
       if (t >= dur) { tk.done = true; tk.win = pts > Math.floor(ai); tk.winner = tk.win ? G.pc : o; tk.result = 'Your score: ' + pts + '  ·  ' + o.name + ': ' + Math.floor(ai); }
     },

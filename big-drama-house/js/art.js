@@ -186,18 +186,20 @@ function heartShape(x, y, r, col, glow) {
 function drawEye(x, y, s = 1, t = CLOCK, rays = true) {
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
   if (rays) { ctx.save(); ctx.rotate(t * .12); for (let i = 0; i < 24; i++) { ctx.rotate(Math.PI / 12); ctx.fillStyle = i % 2 ? 'rgba(247,201,72,.09)' : 'rgba(255,79,160,.06)'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-16, -260); ctx.lineTo(16, -260); ctx.fill(); } ctx.restore(); }
-  const bl = ((t % 7) > 6.85) ? .12 : 1;
   ctx.shadowColor = 'rgba(247,201,72,.85)'; ctx.shadowBlur = 34;
-  const eye = () => { ctx.beginPath(); ctx.moveTo(-145, 0); ctx.quadraticCurveTo(0, -100 * bl, 145, 0); ctx.quadraticCurveTo(0, 100 * bl, -145, 0); ctx.closePath(); };
-  eye(); ctx.fillStyle = lg(0, -80, 0, 80, ['#2a0a4a', '#0c0216']); ctx.fill(); ctx.shadowBlur = 0;
-  ctx.save(); eye(); ctx.clip();
-  const ix = Math.sin(t * .7) * 20, iy = Math.cos(t * .5) * 6;
-  circ(ix, iy, 54); ctx.fillStyle = rg(ix, iy, 4, 54, ['#fff6c0', '#ffb02e', '#ff5a1f', '#a3132a', '#3a0510']); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,230,150,.35)'; ctx.lineWidth = 2; for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2; ctx.beginPath(); ctx.moveTo(ix + Math.cos(a) * 22, iy + Math.sin(a) * 22); ctx.lineTo(ix + Math.cos(a) * 50, iy + Math.sin(a) * 50); ctx.stroke(); }
-  circ(ix, iy, 21 + Math.sin(t * 2) * 2); ctx.fillStyle = '#07010c'; ctx.fill();
-  circ(ix - 17, iy - 19, 10); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill(); circ(ix + 15, iy + 13, 4); ctx.fill();
+  circ(0, 0, 104); ctx.fillStyle = lg(0, -104, 0, 104, ['#fff3b0', '#f7c948', '#8a5a05']); ctx.fill(); ctx.shadowBlur = 0;
+  circ(0, 0, 93); ctx.fillStyle = '#1a0830'; ctx.fill();
+  ctx.strokeStyle = 'rgba(247,201,72,.6)'; ctx.lineWidth = 3;
+  for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; ctx.beginPath(); ctx.moveTo(Math.cos(a) * 84, Math.sin(a) * 84); ctx.lineTo(Math.cos(a) * 91, Math.sin(a) * 91); ctx.stroke(); }
+  circ(0, 0, 80); ctx.fillStyle = rg(-20, -24, 6, 80, ['#3a1a66', '#14052a', '#05010c']); ctx.fill();
+  const ap = 32 + Math.sin(t * .8) * 6, L = Math.sqrt(80 * 80 - ap * ap);
+  ctx.save(); ctx.rotate(t * .25); ctx.strokeStyle = 'rgba(255,79,160,.4)'; ctx.lineWidth = 2.5;
+  for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, px = Math.cos(a) * ap, py = Math.sin(a) * ap; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - Math.sin(a) * L, py + Math.cos(a) * L); ctx.stroke(); }
   ctx.restore();
-  eye(); ctx.lineWidth = 10; ctx.strokeStyle = lg(-145, 0, 145, 0, ['#8a5a05', '#fff3b0', '#f7c948', '#fff3b0', '#8a5a05']); ctx.stroke();
+  circ(0, 0, ap); ctx.fillStyle = rg(0, 0, 2, ap, ['#ffd0ea', '#ff4fa0', '#a3135f', '#2a0520']); ctx.fill();
+  circ(0, 0, ap * .42); ctx.fillStyle = '#07010c'; ctx.fill();
+  circ(-30, -34, 14); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fill(); circ(24, 26, 5); ctx.fill();
+  if ((t % 1.4) < 1) { ctx.shadowColor = '#ff2d3d'; ctx.shadowBlur = 16; circ(74, -74, 11); ctx.fillStyle = '#ff2d3d'; ctx.fill(); ctx.shadowBlur = 0; }
   ctx.restore();
 }
 function drawTrophy(x, y, s = 1) {
@@ -207,7 +209,7 @@ function drawTrophy(x, y, s = 1) {
   ctx.beginPath(); ctx.moveTo(-34, -46); ctx.lineTo(34, -46); ctx.quadraticCurveTo(34, 6, 0, 16); ctx.quadraticCurveTo(-34, 6, -34, -46); ctx.fillStyle = g; ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = '#6a4000'; ctx.lineWidth = 2; ctx.stroke();
   ctx.lineWidth = 6; ctx.strokeStyle = '#d89a12'; ctx.beginPath(); ctx.arc(-36, -26, 13, Math.PI * .5, Math.PI * 1.5); ctx.stroke(); ctx.beginPath(); ctx.arc(36, -26, 13, -Math.PI * .5, Math.PI * .5); ctx.stroke();
   ctx.fillStyle = g; ctx.fillRect(-5, 14, 10, 18); rr(-26, 30, 52, 12, 3); ctx.fill(); rr(-32, 41, 64, 14, 3); ctx.fillStyle = '#2a0a4a'; ctx.fill(); ctx.strokeStyle = '#f7c948'; ctx.lineWidth = 2; ctx.stroke();
-  T('BB', 0, 48.5, 10, '#f7c948', 'center', { w: 800, sh: false });
+  T('BDH', 0, 48.5, 10, '#f7c948', 'center', { w: 800, sh: false });
   ctx.save(); ctx.translate(0, -18); ctx.scale(.16, .16); drawEye(0, 0, 1, CLOCK, false); ctx.restore();
   ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.beginPath(); ctx.ellipse(-16, -30, 5, 14, .2, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
