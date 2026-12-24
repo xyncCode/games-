@@ -80,8 +80,8 @@ const CH = {
     ],
     win: 'Under the moon, all of Vraj joined the circle dance of the Raas, and it seemed that Krishna danced with every one of them.' },
   L10: { hero: 'krishna_teen', title: 'The Arena of Mathura', place: 'mathura', engine: 'arena', bg: 'mathura', music: 'battle',
-    tipT: 'Tap just before the elephant reaches you to slip under it, then tap again to seize a tusk. Against Chanura: ▲ jump, ▼ duck, then tap to strike!',
-    tip: 'Press Space just before the elephant reaches you to slip under it, then click it to seize a tusk. Against Chanura: ↑ jump, ↓ duck, then click to strike!',
+    tipT: 'Tap just before the elephant reaches you to slip under it, then tap to grab a tusk. Vs Chanura: ▲ jump, ▼ duck, tap to strike!',
+    tip: 'Press Space as the elephant charges to slip under it, then click to grab a tusk. Vs Chanura: ↑ jump, ↓ duck, click to strike!',
     intro: [
       P('vrindavan', 'Kansa sent Akrura to bring Krishna and Balarama to Mathura for a wrestling festival. It was a trap. With tearful goodbyes, the brothers left Vraj.', [['akrura', 420, 'talk', 1], ['krishna_teen', 680, 'namaste', -1, { s: 1 }], ['yashoda', 900, 'grieve', -1]]),
       P('mathura', 'At the arena gate waited Kuvalayapida, Kansa\'s mighty war elephant. Inside stood the giant wrestlers Chanura and Mushtika.', [['krishna_teen', 360, 'hold', 1, { s: 1 }], ['balarama_teen', 500, 'hold', 1, { s: 1 }]], [['elephant', 940, 640, .75]]),
