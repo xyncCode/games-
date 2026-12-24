@@ -6,7 +6,7 @@
 const SAVE_KEY = 'krishna_leela_v1';
 function loadSave() { const d = { stars: {}, done: {}, fails: {}, voice: true }; try { return Object.assign(d, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { return d; } }
 let SAVE = loadSave();
-function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) { } }
+function save() { const j = JSON.stringify(SAVE); try { localStorage.setItem(SAVE_KEY, j); } catch (e) { } CG.call(sdk => sdk.data.setItem(SAVE_KEY, j)); }
 VOICE.on = SAVE.voice !== false;
 
 const S = { scene: 'title', t: 0, chId: null, cine: null, game: null, endT: 0, paused: false, trans: null, res: null, credT: 0 };
@@ -25,6 +25,23 @@ const CTRL = {
   fire: [['Mouse / arrows', 'Walk with Krishna'], ['The glow', 'Cows inside it follow the flute'], ['Hold mouse / Space', 'Swallow the fire at the end']],
   arena: [['Space / click', 'Slip aside, then grab a tusk'], ['↓  /  ↑', 'Duck punches / jump sweeps'], ['Click / Space', 'Strike Chanura']],
 };
+/* phone / tablet wording for the how-to screen */
+const CTRL_TOUCH = {
+  crossing: [['Hold the screen', 'Wade forward'], ['Let go', 'Brace when a big wave (!) comes']],
+  butter: [['Tap a pot', 'Choose a pot'], ['Hold your finger', 'Climb up & eat'], ['Let go', 'Duck when the anklets jingle']],
+  chase: [['JUMP button', 'Jump over pots & calves'], ['SLIDE button', 'Slide under washing lines']],
+  mortar: [['◀ then ▶ buttons', 'Crawl (keep alternating)'], ['Tap', 'Pull in the gold zone']],
+  herd: [['Drag your finger', 'Walk with Krishna'], ['The glow', 'Cows inside it follow the flute'], ['Gaushala', 'Lead them into the pen']],
+  crane: [['Drag left / right', 'Dodge the red shadow'], ['Tap', 'Strike the stuck beak']],
+  rhythm: [['Tap a hood', 'Hit as the ring closes']],
+  govardhan: [['Drag left / right', 'Slide the hill'], ['Watch the wind', 'Rain slants sideways'], ['⚡ warning', 'Catch lightning on the hill']],
+  melody: [['Watch & listen', 'Lotuses light up'], ['Tap the lotuses', 'Play them back in order']],
+  handi: [['Tap', 'Drop the climber when he is right on top'], ['Watch the sway', 'Wobbly stacks swing more'], ['Tap', 'Swing when the pot is above Kanha']],
+  fire: [['Drag your finger', 'Walk with Krishna'], ['The glow', 'Cows inside it follow the flute'], ['Hold your finger', 'Swallow the fire at the end']],
+  arena: [['Tap', 'Slip aside, then grab a tusk'], ['▼ / ▲ buttons', 'Duck punches / jump sweeps'], ['Tap', 'Strike Chanura']],
+};
+const tipOf = ch => (TOUCH && ch.tipT) || ch.tip;
+const ctrlRows = e => (TOUCH && CTRL_TOUCH[e]) || CTRL[e] || [];
 const HOWTO_POSE = { crossing: 'headcarry', butter: 'eat', chase: 'run', mortar: 'tug', herd: 'flute', crane: 'victory', rhythm: 'dance', govardhan: 'govardhan', melody: 'flute', handi: 'lift', fire: 'flute', arena: 'hold' };
 
 /* ---------- transitions ---------- */
@@ -43,6 +60,7 @@ function playChapter() { const ch = CH[S.chId]; S.game = ENGINES[ch.engine](ch);
 function nextChapter() { const i = ORDER.indexOf(S.chId); if (i + 1 < ORDER.length) startChapter(ORDER[i + 1]); else startEnding(); }
 function startEnding() { hush(); music('calm'); S.scene = 'cine'; S.cine = { panels: ENDING, i: 0, t: 0, chars: 0, title: null, after: () => go(() => { S.scene = 'credits'; S.credT = 0; hush(); music('night'); }) }; buildPanel(); }
 function recordResult(res) {
+  if (res.win) CG.happy();
   const id = S.chId;
   if (res.win) { SAVE.stars[id] = Math.max(SAVE.stars[id] || 0, res.stars); SAVE.done[id] = 1; SAVE.fails[id] = 0; }
   else SAVE.fails[id] = (SAVE.fails[id] || 0) + 1;
@@ -152,7 +170,7 @@ function drawMap() {
     T(PLACES[ch.place], x + 50, y + 26, 14, '#ffd27a', 'left', { w: 700, sh: false });
     const tl = wrapLines(ch.title, tw - 24, 21, 800); tl.slice(0, 2).forEach((l, k) => T(l, x + 14, y + 64 + k * 26, 21, '#fff1d6', 'left', { w: 800, sh: false }));
     T(ENGINE_NAME[ch.engine], x + 14, y + th - 74, 14, 'rgba(255,230,190,.85)', 'left', { w: 700, sh: false });
-    TW(ch.tip, x + 14, y + th - 52, tw - 28, 11, 'rgba(255,230,190,.55)', 'left', { w: 500, lh: 13 });
+    TW(tipOf(ch), x + 14, y + th - 52, tw - 28, 11, 'rgba(255,230,190,.55)', 'left', { w: 500, lh: 13 });
     const st = SAVE.stars[id] || 0; for (let k = 0; k < 3; k++) T('★', x + tw - 20 - (2 - k) * 20, y + 26, 20, k < st ? '#ffd23f' : 'rgba(255,255,255,.2)', 'center', { w: 800, sh: false });
     if (!un) T('🔒', x + tw - 22, y + th - 22, 18, '#fff', 'center', { sh: false });
     else if (SAVE.done[id] && !st) T('skipped', x + tw - 14, y + th - 12, 12, 'rgba(255,200,160,.7)', 'right', { w: 700, sh: false });
@@ -182,8 +200,8 @@ function drawHowto(dt) {
   if (ch.engine === 'govardhan' && o.hF) drawGovardhan(o.hF[0], o.hF[1] - 6, .3, CLOCK);
   T(ENGINE_NAME[ch.engine].toUpperCase(), 480, 140, 18, '#ffd27a', 'left', { w: 800, sh: false });
   goldText(ch.title, 480, 186, 40, { al: 'left' });
-  TW(ch.tip, 480, 240, 560, 21, '#fff1d6', 'left', { w: 600, lh: 29 });
-  (CTRL[ch.engine] || []).forEach(([k, v], i) => { const y = 390 + i * 50; rr(480, y - 19, 230, 38, 10); ctx.fillStyle = 'rgba(255,220,150,.12)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,220,150,.45)'; ctx.lineWidth = 1.5; ctx.stroke(); T(k, 595, y + 1, 16, '#ffe9b8', 'center', { w: 800, sh: false }); T(v, 730, y + 1, 17, '#fff1d6', 'left', { w: 600, sh: false }); });
+  TW(tipOf(ch), 480, 240, 560, 21, '#fff1d6', 'left', { w: 600, lh: 29 });
+  ctrlRows(ch.engine).forEach(([k, v], i) => { const y = 390 + i * 50; rr(480, y - 19, 230, 38, 10); ctx.fillStyle = 'rgba(255,220,150,.12)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,220,150,.45)'; ctx.lineWidth = 1.5; ctx.stroke(); T(k, 595, y + 1, 16, '#ffe9b8', 'center', { w: 800, sh: false }); T(v, 730, y + 1, 17, '#fff1d6', 'left', { w: 600, sh: false }); });
   const f = SAVE.fails[S.chId] || 0; if (f) T('Attempts so far: ' + f, 480, 548, 15, 'rgba(255,200,170,.75)', 'left', { w: 600, sh: false });
   if (button(780, 556, 280, 56, 'Begin ▶', { theme: 'saffron', size: 24, key: ['Enter', 'Space'] })) go(playChapter);
   if (button(20, 20, 150, 42, '◀ Chapters', { theme: 'dark', size: 17, key: 'Escape' })) go(() => { S.scene = 'map'; });
@@ -223,16 +241,16 @@ function drawResult(dt) {
     TW(ch.win, W / 2 - 300, 330, 600, 21, '#fff1d6', 'left', { w: 600, lh: 30 });
     const nm = NAMES[S.chId]; if (nm) { const ap = clamp((S.t - 1.1) * 3, 0, 1); ctx.save(); ctx.globalAlpha = ap; T('NAME EARNED', W / 2, 452, 13, 'rgba(255,220,170,.75)', 'center', { w: 800, sh: false }); T(nm[0] + '  ·  ' + nm[1], W / 2, 480, 22, '#ffd23f', 'center', { w: 800, sh: false }); ctx.restore(); }
     const last = ORDER.indexOf(S.chId) === ORDER.length - 1;
-    if (button(W / 2 - 300, 520, 270, 60, last ? 'The Ending ▶' : 'Continue ▶', { theme: 'saffron', size: 22, key: ['Enter', 'Space'] })) go(nextChapter);
-    if (button(W / 2 - 14, 520, 150, 60, 'Replay', { theme: 'gold', size: 20 })) go(playChapter);
+    if (button(W / 2 - 300, 520, 270, 60, last ? 'The Ending ▶' : 'Continue ▶', { theme: 'saffron', size: 22, key: ['Enter', 'Space'] })) CG.midgame(() => go(nextChapter));
+    if (button(W / 2 - 14, 520, 150, 60, 'Replay', { theme: 'gold', size: 20 })) CG.midgame(() => go(playChapter));
     if (button(W / 2 + 150, 520, 150, 60, 'Chapters', { theme: 'dark', size: 18, key: 'Escape' })) go(() => { S.scene = 'map'; S.game = null; music('calm'); });
   } else {
     goldText('Try Again', W / 2, 168, 52, { grad: REDGRAD });
     TW(r.msg || 'Do not lose heart.', W / 2 - 300, 240, 600, 22, '#fff1d6', 'left', { w: 600, lh: 31 });
     T('"Keep smiling and try once more, just like Kanha!"', W / 2, 410, 18, '#ffd27a', 'center', { w: 600, sh: false });
     const fails = SAVE.fails[S.chId] || 0, canSkip = fails >= 3;
-    if (button(W / 2 - 300, 520, 250, 60, 'Try Again', { theme: 'saffron', size: 22, key: ['Enter', 'Space'] })) go(playChapter);
-    if (button(W / 2 - 34, 520, 180, 60, 'Skip Chapter', { theme: 'gold', size: 18, dis: !canSkip })) { skipChapter(); go(nextChapter); }
+    if (button(W / 2 - 300, 520, 250, 60, 'Try Again', { theme: 'saffron', size: 22, key: ['Enter', 'Space'] })) CG.midgame(() => go(playChapter));
+    if (button(W / 2 - 34, 520, 180, 60, 'Skip Chapter', { theme: 'gold', size: 18, dis: !canSkip })) { skipChapter(); CG.midgame(() => go(nextChapter)); }
     if (button(W / 2 + 162, 520, 140, 60, 'Chapters', { theme: 'dark', size: 18, key: 'Escape' })) go(() => { S.scene = 'map'; S.game = null; music('calm'); });
     if (!canSkip) T('Skip unlocks after 3 tries (' + fails + ' / 3)', W / 2 + 56, 596, 13, 'rgba(255,220,190,.65)', 'center', { w: 600, sh: false });
   }
@@ -293,7 +311,8 @@ function render(dt) {
   drawTrans();
 }
 function tick(dt) {
-  try { CLOCK += dt; musicTick(); update(dt); render(dt); }
+  if (CG.inAd) { endInputFrame(); return; }
+  try { CLOCK += dt; musicTick(); update(dt); render(dt); CG.track(S.scene === 'play' && !S.paused && !S.res); }
   catch (e) { window.__lastErr = (e && e.stack) || String(e); console.error(e); try { if (MAIN.reset) MAIN.reset(); } catch (_) { } }
   endInputFrame();
 }
@@ -304,3 +323,5 @@ addEventListener('pointerdown', () => { if (!STARTED) { STARTED = true; music('c
 addEventListener('keydown', () => { if (!STARTED) { STARTED = true; music('calm'); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
 requestAnimationFrame(frame);
+// on CrazyGames, progress lives in the SDK Data Module (synced to the player's account)
+CG.init().then(() => { if (!CG.on) return; try { const v = CG.sdk.data.getItem(SAVE_KEY); if (v) { Object.assign(SAVE, JSON.parse(v)); VOICE.on = SAVE.voice !== false; } else save(); } catch (e) { console.warn('CrazyGames data', e); } });

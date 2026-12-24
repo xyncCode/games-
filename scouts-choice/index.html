@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#05020d">
 <title>Bigg Boss: Scout's Choice (Fan Parody Game)</title>
 <style>
   html,body{margin:0;height:100%;background:#05020d;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -11,6 +18,7 @@
 </head>
 <body>
 <canvas id="c"></canvas>
+<script src="mobile.js?v=1"></script>
 <script>
 'use strict';
 /* =====================================================================
@@ -66,10 +74,11 @@ const sfx={click(){beep(520,.07,'square',.04)},good(){beep(660,.1,'triangle',.07
 const P={x:-99,y:-99,moved:0},keys={};
 function pos(e){const r=cv.getBoundingClientRect();P.x=(e.clientX-r.left)*W/r.width;P.y=(e.clientY-r.top)*H/r.height;P.moved=performance.now();}
 cv.addEventListener('pointermove',pos);
-cv.addEventListener('pointerdown',e=>{e.preventDefault();pos(e);ensureAC();onClick(P.x,P.y);});
+cv.addEventListener('pointerdown',e=>{e.preventDefault();P.down=true;pos(e);ensureAC();onClick(P.x,P.y);});
 addEventListener('keydown',e=>{ensureAC();if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyM'){muted=!muted;toast(muted?'Sound OFF':'Sound ON','#fff');}keys[e.code]=true;if(e.repeat)return;if(ST[S]&&ST[S].key&&ST[S].key(e.code)===true)return;if(S!=='task'&&S!=='finale')kbButtons(e.code);});
 function kbButtons(c){const live=ui.filter(b=>!b.dis);if(c==='Enter'||c==='Space'){const b=live.find(b=>/CONTINUE|START|ENTER|FACE|CONFIRM|PLAY AGAIN|TRY AGAIN|BACK/.test(b.label));if(b){sfx.click();b.fn(b);}return;}const m=/^(?:Digit|Numpad)([1-9])$/.exec(c);if(m){const b=live.filter(b=>!b.draw)[+m[1]-1];if(b){sfx.click();b.fn(b);}}}
 addEventListener('keyup',e=>{keys[e.code]=false;});
+addEventListener('pointerup',()=>{P.down=false;});addEventListener('pointercancel',()=>{P.down=false;});
 
 /* ---------- data ---------- */
 const HM=['Kanika','Aasif','Qazi','Isha','Aamrapali','Rohed','Yung DSA','Mary','Arishfa','Gullu','Aman','Uditi','Rhiti','Mahhi','Manish','Nakul'];
@@ -442,7 +451,7 @@ function mkDodge(){const D=G.D,d=dif(),mul=spd(),dur=18,mir=G.twist==='mirror';l
   if(sps<=0){sps=.8/mul;it.push({t:'star',x:rand(40,920),y:70,vy:sy*.8,ph:0,dr:0});}
   if(spk<=0){spk=1.1/mul;it.push({t:Math.random()<.5?'K':'L',x:rand(40,920),y:70,vy:sy*.75,ph:rand(0,6),dr:40});}
   let ax=0,ay=0;if(keys.ArrowLeft||keys.KeyA)ax-=1;if(keys.ArrowRight||keys.KeyD)ax+=1;if(keys.ArrowUp||keys.KeyW)ay-=1;if(keys.ArrowDown||keys.KeyS)ay+=1;
-  if(ax||ay){px+=ax*(mir?-1:1)*480*dt;py+=ay*480*dt;}else if(performance.now()-P.moved<4000){const tx=mir?W-P.x:P.x,ty=P.y;const dx=tx-px,dy=ty-py,dd=Math.hypot(dx,dy);if(dd>2){const m=Math.min(dd,560*dt);px+=dx/dd*m;py+=dy/dd*m;}}
+  if(ax||ay){px+=ax*(mir?-1:1)*480*dt;py+=ay*480*dt;}else if((P.down||performance.now()-P.moved<4000)){const tx=mir?W-P.x:P.x,ty=P.y;const dx=tx-px,dy=ty-py,dd=Math.hypot(dx,dy);if(dd>2){const m=Math.min(dd,560*dt);px+=dx/dd*m;py+=dy/dd*m;}}
   px=clamp(px,24,936);py=clamp(py,110,505);
   for(const o of it){o.y+=o.vy*dt;o.ph+=dt*3;o.x+=Math.sin(o.ph)*o.dr*dt;}
   for(let i=it.length-1;i>=0;i--){const o=it[i];if(o.y>570){it.splice(i,1);continue;}if(Math.hypot(o.x-px,o.y-(py-30))<(o.t==='cup'?30:34)){if(o.t==='cup'){if(inv<=0){hp--;inv=1.1;sfx.bad();fx.shake=.35;fx.flash=.3;fx.fcol='#f00';}else continue;}else if(o.t==='star'){stars++;sfx.tick();fl.push({x:o.x,y:o.y,t:0,s:'+star',c:GOLD});}else if(o.t==='K'){tk.tdelta+=4;sfx.good();fl.push({x:o.x,y:o.y,t:0,s:'trust +4',c:GOLD});}else{tk.tdelta-=10;sfx.bad();fl.push({x:o.x,y:o.y,t:0,s:'trust -10',c:PINK});}it.splice(i,1);}}
@@ -475,11 +484,11 @@ function mkJail(){const D=G.D,d=dif(),mul=spd(),dur=20,goal=Math.round((D.key===
 /* ---------- TASK 6: Ticket to Finale (week 9) ---------- */
 function mkTicket(){const D=G.D,mul=spd(),mir=G.twist==='mirror',dur=24,need=.72,zw=D.key==='practice'?.15:D.key==='hard'?.11:.085;let t=0,x=.5,v=0,inZ=0,gust=0,gt=1.5,bub=[],zc=.5;
  const LINES=['Scout, look here!','Come sit with me!','Just one selfie?','Your friends are calling!','Kashvi who?','Help me with this!'];
- const tk={title:'TICKET TO FINALE',desc:'The golden ticket is a direct pass to the last week!\nKeep the ticket inside the moving GOLD spotlight. Love\'s distractions push it around.\nMove the MOUSE or use LEFT / RIGHT (A / D) to steer.'+(mir?'\nMIRROR ROOM: controls are swapped!':''),goalText:'Stay in the spotlight '+Math.round(need*100)+'% of '+dur+' s to win the ticket',done:false,tdelta:0,
+ const tk={title:'TICKET TO FINALE',desc:'The golden ticket is a direct pass to the last week!\nKeep the ticket inside the moving GOLD spotlight. Love\'s distractions push it around.\nMove the MOUSE (or drag your finger), or use LEFT / RIGHT (A / D) to steer.'+(mir?'\nMIRROR ROOM: controls are swapped!':''),goalText:'Stay in the spotlight '+Math.round(need*100)+'% of '+dur+' s to win the ticket',done:false,tdelta:0,
  get score(){return clamp(inZ/(dur*need),0,1);},
  update(dt){t+=dt;gt-=dt;if(gt<=0){gt=rand(1,2.2)/mul;gust=rand(-1,1)*(.55+.5*(t/dur));if(Math.abs(gust)>.35)bub.push({s:pick(LINES),x:gust>0?rand(120,360):rand(600,840),y:rand(150,260),t:0});}
   let ax=0;if(keys.ArrowLeft||keys.KeyA)ax-=1;if(keys.ArrowRight||keys.KeyD)ax+=1;if(mir)ax=-ax;
-  v+=gust*dt*1.3*mul+rand(-1,1)*dt*.5;if(ax)v+=ax*dt*3;else if(performance.now()-P.moved<4000){const px=clamp(((mir?W-P.x:P.x)-180)/600,0,1);v+=(px-x)*dt*7;}
+  v+=gust*dt*1.3*mul+rand(-1,1)*dt*.5;if(ax)v+=ax*dt*3;else if((P.down||performance.now()-P.moved<4000)){const px=clamp(((mir?W-P.x:P.x)-180)/600,0,1);v+=(px-x)*dt*7;}
   v*=1-Math.min(1,dt*2.6);x+=v*dt;if(x<0){x=0;v=Math.abs(v)*.4;}if(x>1){x=1;v=-Math.abs(v)*.4;}
   zc=.5+.3*Math.sin(t*.55*mul)+.08*Math.sin(t*1.7);if(Math.abs(x-zc)<zw)inZ+=dt;
   bub.forEach(b=>b.t+=dt);bub=bub.filter(b=>b.t<1.6);if(inZ>=dur*need){tk.done=true;sfx.win();}else if(t>=dur)tk.done=true;},

@@ -5,3 +5,5 @@ promo-tools/
 **/promo/
 # old prototype
 scouts-choice/index.v1.html
+# CrazyGames upload builds (generated)
+crazygames-build/
