@@ -1,0 +1,7 @@
+# local tooling and settings (not part of the games)
+.claude/
+promo-tools/
+# promo videos (kept locally, too large for the game site)
+**/promo/
+# old prototype
+scouts-choice/index.v1.html
